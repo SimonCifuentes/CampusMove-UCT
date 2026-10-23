@@ -63,3 +63,5 @@ Los visitantes externos siguen representándose con patente y eventos/sesiones s
 - Mantener bloqueadas altas/ediciones/bajas de vehículos, cambios de permisos, suscripciones y control de puertas. El control real exige aprobación separada, cuenta con permiso específico, pruebas presenciadas y mecanismo de parada segura.
 
 La configuración predeterminada permanece `HIKVISION_MODE=mock`. Cambiar a modo Artemis no hace que el simulador actual actúe físicamente: el adaptador rechaza lecturas LPR en vivo y cualquier comando/confirmación física. Las consultas de catálogo se habilitan solo tras suministrar un proveedor de autenticación conforme al mecanismo verificado por la UCT.
+
+La nueva API intermedia UCT Smart Campus–HikCentral es otro contrato y no se representa en este mapeo Artemis. Sus patentes enmascaradas/null nunca generan asociaciones automáticas; una futura patente completa solo podrá enlazarse por coincidencia exacta con aprobación UCT. Ver [smartcampus-integration.md](smartcampus-integration.md). Ninguna de las dos integraciones se conecta durante la demostración.

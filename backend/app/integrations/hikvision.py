@@ -17,6 +17,7 @@ from uuid import uuid4
 import httpx
 
 from app.config import settings
+from app.integrations.smartcampus import SmartCampusAdapter
 
 
 class HikCentralIntegrationError(RuntimeError):
@@ -370,10 +371,12 @@ class HikCentralAdapter:
         return self._physical_operation_disabled(point_id)
 
 
-def build_hikvision_adapter(mode: str | None = None) -> HikvisionAdapter:
+def build_hikvision_adapter(mode: str | None = None) -> HikvisionAdapter | SmartCampusAdapter:
     selected = mode or settings.hikvision_mode
     if selected == "mock":
         return MockHikvisionAdapter()
-    if selected == "hikcentral":
+    if selected in ("hikcentral", "hikcentral_readonly"):
         return HikCentralAdapter()
-    raise ValueError("HIKVISION_MODE must be mock or hikcentral")
+    if selected in ("smartcampus_mock", "smartcampus_readonly"):
+        return SmartCampusAdapter(mode=selected)
+    raise ValueError("Unsupported HIKVISION_MODE")

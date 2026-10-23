@@ -13,6 +13,7 @@ import { IntegrationsPage } from "./pages/integrations";
 import { ManagerPage } from "./pages/manager";
 import { NotificationsPage } from "./pages/notifications";
 import { ReportsPage } from "./pages/reports";
+import { AccessHistoryPage } from "./pages/accesses";
 
 export function Workspace({ section, user }: { section: Section; user: User }) {
   switch (section) {
@@ -21,6 +22,7 @@ export function Workspace({ section, user }: { section: Section; user: User }) {
     case "vehicles": return <AssetsPage kind="vehicles"/>;
     case "bicycles": return <AssetsPage kind="bicycles"/>;
     case "reservations": return <ReservationsPage/>;
+    case "accesses": return <AccessHistoryPage/>;
     case "simulator": return <SimulatorPage user={user}/>;
     case "guard": return <GuardPage/>;
     case "manager": return <ManagerPage/>;

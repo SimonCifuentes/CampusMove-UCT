@@ -1,7 +1,7 @@
 import type { User } from "@/lib/api";
 
 export type Section = "dashboard" | "lots" | "vehicles" | "bicycles" | "reservations" |
-  "simulator" | "guard" | "campuses" | "admin-lots" | "users" | "admin-assets" |
+  "accesses" | "simulator" | "guard" | "campuses" | "admin-lots" | "users" | "admin-assets" |
   "admin-reservations" | "audit" | "integrations" | "manager" | "profile" | "notifications" | "reports";
 // Notifications are private and returned only for the signed-in account.
 
@@ -11,6 +11,7 @@ export const sections: { key: Section; label: string; group: string; roles: stri
   { key: "vehicles", label: "Mis vehículos", group: "MI ESPACIO", roles: ["USER", "GUARD", "ADMIN"] },
   { key: "bicycles", label: "Mis bicicletas", group: "MI ESPACIO", roles: ["USER", "GUARD", "ADMIN"] },
   { key: "reservations", label: "Mis reservas", group: "MI ESPACIO", roles: ["USER", "GUARD", "ADMIN"] },
+  { key: "accesses", label: "Historial de accesos", group: "MI ESPACIO", roles: ["USER"] },
   { key: "simulator", label: "Simulador de acceso", group: "OPERACIÓN", roles: ["GUARD", "ADMIN"] },
   { key: "guard", label: "Panel de guardia", group: "OPERACIÓN", roles: ["GUARD"] },
   { key: "manager", label: "Panel de encargado", group: "OPERACIÓN", roles: ["MANAGER"] },
