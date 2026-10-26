@@ -46,7 +46,7 @@ def asset_api(tmp_path):
     factory = sessionmaker(bind=engine, expire_on_commit=False)
     tokens = {}
     with factory() as db:
-        for name in ("USER", "GUARD", "ADMIN"):
+        for name in ("USER", "GUARD", "MANAGER", "ADMIN"):
             role = Role(name=name)
             db.add(role)
             db.flush()

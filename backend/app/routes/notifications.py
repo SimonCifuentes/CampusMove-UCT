@@ -175,7 +175,7 @@ def operational_report(
             "exits": sum(x.direction == "EXIT" and x.passage_confirmed_at is not None for x in events),
         },
         "reservations": {"used": sum(x.status == "USED" for x in reservations),
-                         "no_show": sum(x.status == "EXPIRED" for x in reservations)},
+                         "no_show": sum(x.status == "NO_SHOW" for x in reservations)},
         "by_hour_utc": hour_rows,
         "peak_hours_utc": top_hours,
         "utilization": {

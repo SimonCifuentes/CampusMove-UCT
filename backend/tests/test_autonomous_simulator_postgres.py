@@ -17,6 +17,7 @@ from app.models import (
     Campus,
     ParkingLot,
     ParkingSchedule,
+    RealtimeEvent,
     Role,
     SimulationRun,
     User,
@@ -49,13 +50,24 @@ def test_postgres_multiworker_ticks_are_unique_and_restart_safe():
                              capacity=5, access_policy="OPEN", visitors_enabled=True)
             db.add(lot)
             db.flush()
-            db.add(AccessPoint(parking_lot_id=lot.id, name="Mock gate", direction="BIDIRECTIONAL"))
+            point = AccessPoint(parking_lot_id=lot.id, name="Mock gate", direction="BIDIRECTIONAL")
+            db.add(point)
+            db.flush()
             db.add_all(ParkingSchedule(parking_lot_id=lot.id, day_of_week=day,
                                        opens_at=time(0), closes_at=time(0), spans_next_day=True)
                        for day in range(7))
             run = SimulationRun(run_key=str(uuid4()), owner_user_id=user.id, scenario="VISITORS",
                                 seed=2026, status="RUNNING", speed_percent=100, intensity=3,
-                                max_movements=1, settings={"parking_lot_id": lot.id, "campus_id": campus.id},
+                                max_movements=1, settings={"parking_lot_id": lot.id, "campus_id": campus.id,
+                                    "continuous": True, "smartcampus_demo": {
+                                        "enabled": True, "entry_access_point_id": point.id,
+                                        "exit_access_point_id": None, "entry_camera_sense": "approaching_gate",
+                                        "entry_direction_map": {"approaching_gate": "ENTRY"},
+                                        "exit_direction_map": {}, "camera_disconnect_probability": 0,
+                                        "read_failure_probability": 0, "masked_probability": 0,
+                                        "duplicate_probability": 1, "delay_ms": 0,
+                                        "pending_observations": [],
+                                    }},
                                 next_tick_at=datetime.now(UTC),
                                 next_spawn_at=datetime.now(UTC))
             db.add(run)
@@ -76,6 +88,15 @@ def test_postgres_multiworker_ticks_are_unique_and_restart_safe():
             assert len(events) == 1
             assert events[0].source == "SIMULATOR"
             assert events[0].raw_payload["simulator_run_key"] == run_key
+            observations = list(db.scalars(select(AccessEvent).where(
+                AccessEvent.source == "SMART_CAMPUS_MOCK",
+            )))
+            assert len(observations) == 1
+            assert observations[0].observed_plate is not None
+            assert observations[0].user_id is None and observations[0].vehicle_id is None
+            assert observations[0].raw_payload["duplicate_observation_count"] == 1
+            assert db.scalar(select(func.count()).select_from(RealtimeEvent).where(
+                RealtimeEvent.event_type == "smartcampus.observation")) == 1
 
         # Re-entering after a process restart resumes from the durable actor and
         # event id; it cannot emit a second entry reading for the same actor.

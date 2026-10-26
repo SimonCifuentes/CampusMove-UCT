@@ -2,14 +2,16 @@
 
 from datetime import timedelta
 
-from sqlalchemy import select, text
+from sqlalchemy import exists, select, text
 from sqlalchemy.orm import Session
 
 from app.models import (
     GuardAssignment,
     ManagerAssignment,
     Notification,
+    ParkingSession,
     Reservation,
+    ReservationPolicy,
     Role,
     User,
     UserRole,
@@ -53,6 +55,8 @@ def run_notification_maintenance(db: Session) -> dict[str, int]:
     ):
         return {"upcoming": 0, "expired": 0}
     now = utcnow()
+    policy = db.get(ReservationPolicy, 1)
+    grace_minutes = policy.arrival_grace_minutes if policy is not None else 15
     soon = list(db.scalars(select(Reservation).where(
         Reservation.status == "CONFIRMED", Reservation.starts_at > now,
         Reservation.starts_at <= now + timedelta(minutes=30),
@@ -66,6 +70,22 @@ def run_notification_maintenance(db: Session) -> dict[str, int]:
                     "Tu reserva comienza dentro de los próximos 30 minutos.",
                     key)
         upcoming_count += 1
+    no_show_has_session = exists(select(ParkingSession.id).where(
+        ParkingSession.reservation_id == Reservation.id,
+    ))
+    no_shows = list(db.scalars(select(Reservation).where(
+        Reservation.status == "CONFIRMED",
+        Reservation.starts_at <= now - timedelta(minutes=grace_minutes),
+        ~no_show_has_session,
+    ).with_for_update(skip_locked=True).limit(500)))
+    for reservation in no_shows:
+        reservation.status = "NO_SHOW"
+        notify_user(db, reservation.user_id, "RESERVATION_NO_SHOW", "Reserva vencida por inasistencia",
+                    f"No se registró tu ingreso dentro de los {grace_minutes} minutos de tolerancia. El cupo fue liberado.",
+                    f"reservation-no-show:{reservation.id}", parking_lot_id=reservation.parking_lot_id)
+        record_live_event(db, "reservation.no_show", "reservation", reservation.id,
+                          parking_lot_id=reservation.parking_lot_id, user_id=reservation.user_id,
+                          payload={"status": "NO_SHOW", "grace_minutes": grace_minutes})
     expired = list(db.scalars(select(Reservation).where(
         Reservation.status.in_(["PENDING", "CONFIRMED"]), Reservation.ends_at <= now,
     ).with_for_update(skip_locked=True).limit(500)))
@@ -77,4 +97,4 @@ def run_notification_maintenance(db: Session) -> dict[str, int]:
                           parking_lot_id=reservation.parking_lot_id, user_id=reservation.user_id,
                           payload={"status": "EXPIRED"})
     db.commit()
-    return {"upcoming": upcoming_count, "expired": len(expired)}
+    return {"upcoming": upcoming_count, "no_show": len(no_shows), "expired": len(expired)}

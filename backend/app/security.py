@@ -58,9 +58,10 @@ def get_db():
         yield db
 
 
-def issue_token(db: Session, user: User) -> tuple[str, int]:
+def issue_token(db: Session, user: User, remember_me: bool = False) -> tuple[str, int]:
     now = utcnow()
-    expires = now + timedelta(minutes=settings.access_token_minutes)
+    lifetime = timedelta(days=30) if remember_me else timedelta(minutes=settings.access_token_minutes)
+    expires = now + lifetime
     jti = secrets.token_urlsafe(32)
     token = jwt.encode(
         {"sub": str(user.id), "jti": jti, "iat": now, "exp": expires, "iss": ISSUER},
@@ -68,7 +69,7 @@ def issue_token(db: Session, user: User) -> tuple[str, int]:
         algorithm=ALGORITHM,
     )
     db.add(AuthToken(user_id=user.id, jti_hash=digest(jti), expires_at=expires))
-    return token, settings.access_token_minutes * 60
+    return token, int(lifetime.total_seconds())
 
 
 @dataclass(frozen=True)

@@ -58,9 +58,9 @@ def qr_api(tmp_path):
                          reservations_enabled=False, visitors_enabled=True, operational_status="OPEN")
         db.add(lot)
         db.flush()
-        point = AccessPoint(parking_lot_id=lot.id, name="Entry", code="QR-ENTRY", direction="ENTRY")
-        exit_point = AccessPoint(parking_lot_id=lot.id, name="Exit", code="QR-EXIT", direction="EXIT")
-        db.add_all([point, exit_point])
+        point = AccessPoint(parking_lot_id=lot.id, name="Shared QR access", code="QR-BIDIRECTIONAL",
+                            direction="BIDIRECTIONAL")
+        db.add(point)
         for day in range(7):
             db.add(ParkingSchedule(parking_lot_id=lot.id, day_of_week=day,
                                    opens_at=time(0), closes_at=time(23, 59), spans_next_day=False))
@@ -68,7 +68,7 @@ def qr_api(tmp_path):
         bicycle = Bicycle(user_id=users["USER"].id, identifier="BIKE-UCT-001", is_active=True)
         db.add(bicycle)
         db.commit()
-        ids = {"bike": bicycle.id, "lot": lot.id, "point": point.id, "exit": exit_point.id}
+        ids = {"bike": bicycle.id, "lot": lot.id, "point": point.id, "exit": point.id}
 
     def override_db():
         with factory() as db:
@@ -98,16 +98,20 @@ def test_qr_issue_list_scan_and_revoke(qr_api):
     assert request("GET", f"/api/v1/bicycles/{ids['bike']}/qr-credentials").json()[0].get("qr_token") is None
     assert request("GET", f"/api/v1/bicycles/{ids['bike']}/qr-credentials", role="GUARD").status_code == 404
     payload = {"qr_token": body["qr_token"], "external_event_id": "QR-READ-1",
-               "parking_lot_id": ids["lot"], "access_point_id": ids["point"], "direction": "ENTRY"}
+               "parking_lot_id": ids["lot"]}
     assert request("POST", "/api/v1/guard/bicycle-qr/read", role="USER", json=payload).status_code == 403
     entry = request("POST", "/api/v1/guard/bicycle-qr/read", role="GUARD", json=payload)
     assert entry.status_code == 201, entry.text
+    assert entry.json()["direction"] == "ENTRY"
+    assert entry.json()["access_point_id"] == ids["point"]
     entry_event_id = entry.json()["id"]
     confirmed = request("POST", f"/api/v1/simulator/events/{entry_event_id}/confirm-passage", role="GUARD")
     assert confirmed.status_code == 200, confirmed.text
-    exit_payload = {**payload, "external_event_id": "QR-READ-EXIT", "access_point_id": ids["exit"], "direction": "EXIT"}
+    exit_payload = {**payload, "external_event_id": "QR-READ-EXIT"}
     exit_event = request("POST", "/api/v1/guard/bicycle-qr/read", role="GUARD", json=exit_payload)
     assert exit_event.status_code == 201 and exit_event.json()["decision"] == "ALLOW", exit_event.text
+    assert exit_event.json()["direction"] == "EXIT"
+    assert exit_event.json()["access_point_id"] == ids["point"]
     assert request("POST", f"/api/v1/simulator/events/{exit_event.json()['id']}/confirm-passage", role="GUARD").status_code == 200
     payload["external_event_id"] = "QR-READ-2"
     payload["qr_token"] = body["qr_token"] + "bad"

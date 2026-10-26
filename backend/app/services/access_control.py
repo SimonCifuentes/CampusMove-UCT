@@ -48,7 +48,7 @@ def matching_reservation(db: Session, lot_id: int, vehicle_id: int, now: datetim
         Reservation.parking_lot_id == lot_id, Reservation.vehicle_id == vehicle_id,
         Reservation.status == "CONFIRMED",
         Reservation.starts_at <= now, Reservation.ends_at > now,
-    ).order_by(Reservation.id).limit(1))
+    ).order_by(Reservation.id).limit(1).with_for_update(skip_locked=True))
 
 
 def has_permission(db: Session, lot_id: int, user_id: int | None, plate: str, now: datetime) -> bool:
@@ -168,7 +168,7 @@ def assess_bicycle_access(db: Session, lot: ParkingLot, point: AccessPoint, dire
         Reservation.parking_lot_id == lot.id, Reservation.bicycle_id == bicycle.id,
         Reservation.status == "CONFIRMED", Reservation.starts_at <= now,
         Reservation.ends_at > now,
-    ).order_by(Reservation.id).limit(1)) if bicycle else None
+    ).order_by(Reservation.id).limit(1).with_for_update(skip_locked=True)) if bicycle else None
     permission = has_permission(db, lot.id, user.id if user else None, identifier, now)
     facts = AccessFacts(registered=bicycle is not None,
                         vehicle_authorized=permission,

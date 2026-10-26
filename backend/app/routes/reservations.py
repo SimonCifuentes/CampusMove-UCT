@@ -5,7 +5,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, ConfigDict, Field, model_validator
-from sqlalchemy import select
+from sqlalchemy import exists, func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -15,7 +15,9 @@ from app.models import (
     Notification,
     ParkingLot,
     ParkingSession,
+    ReservationPolicy,
     Reservation,
+    User,
     Vehicle,
 )
 from app.routes.facilities import get_visible_lot
@@ -62,6 +64,45 @@ class ReservationOut(BaseModel):
     created_at: datetime
 
 
+class ReservationPolicyUpdate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    max_future_reservations: int = Field(ge=1, le=20)
+    arrival_grace_minutes: int = Field(ge=0, le=15)
+
+
+def reservation_policy_out(policy: ReservationPolicy) -> dict[str, int]:
+    return {"max_future_reservations": policy.max_future_reservations,
+            "arrival_grace_minutes": policy.arrival_grace_minutes}
+
+
+@router.get("/reservation-policy")
+def get_reservation_policy(_auth: Annotated[AuthContext, Depends(get_auth)],
+                           db: Annotated[Session, Depends(get_db)]):
+    policy = db.get(ReservationPolicy, 1)
+    if policy is None:
+        raise HTTPException(status_code=503, detail="RESERVATION_POLICY_UNAVAILABLE")
+    return reservation_policy_out(policy)
+
+
+@router.patch("/admin/reservation-policy", tags=["administration"])
+def update_reservation_policy(body: ReservationPolicyUpdate,
+                              auth: Annotated[AuthContext, Depends(require_roles("ADMIN"))],
+                              db: Annotated[Session, Depends(get_db)]):
+    policy = db.scalar(select(ReservationPolicy).where(ReservationPolicy.id == 1).with_for_update())
+    if policy is None:
+        raise HTTPException(status_code=503, detail="RESERVATION_POLICY_UNAVAILABLE")
+    policy.max_future_reservations = body.max_future_reservations
+    policy.arrival_grace_minutes = body.arrival_grace_minutes
+    db.add(AuditLog(actor_user_id=auth.user.id, action="RESERVATION_POLICY_UPDATED",
+                    resource_type="reservation_policy", resource_id="1",
+                    details=reservation_policy_out(policy)))
+    record_live_event(db, "reservation.policy.updated", "reservation_policy", "1",
+                      user_id=auth.user.id, payload=reservation_policy_out(policy))
+    db.commit()
+    db.refresh(policy)
+    return reservation_policy_out(policy)
+
+
 def validate_times(starts_at: datetime, ends_at: datetime) -> None:
     if starts_at.tzinfo is None or ends_at.tzinfo is None:
         raise ValueError("Reservation times must include a timezone")
@@ -81,6 +122,18 @@ def create_reservation(body: ReservationCreate, auth: Annotated[AuthContext, Dep
                        db: Annotated[Session, Depends(get_db)]):
     validate_horizon(body.starts_at)
     starts_at, ends_at = as_utc(body.starts_at), as_utc(body.ends_at)
+    # Serialize this user's creations across all lots so concurrent requests cannot evade the global cap.
+    db.scalar(select(User.id).where(User.id == auth.user.id).with_for_update())
+    policy = db.get(ReservationPolicy, 1)
+    if policy is None:
+        raise HTTPException(status_code=503, detail="RESERVATION_POLICY_UNAVAILABLE")
+    active_reservations = db.scalar(select(func.count()).select_from(Reservation).where(
+        Reservation.user_id == auth.user.id,
+        Reservation.status.in_(["PENDING", "CONFIRMED"]),
+        Reservation.ends_at > utcnow(),
+    )) or 0
+    if active_reservations >= policy.max_future_reservations:
+        raise HTTPException(status_code=409, detail="MAX_ACTIVE_RESERVATIONS_REACHED")
     # One lot row serializes capacity checks and writes across API workers in PostgreSQL.
     lot = db.scalar(select(ParkingLot).where(ParkingLot.id == body.parking_lot_id).with_for_update())
     if lot is None:

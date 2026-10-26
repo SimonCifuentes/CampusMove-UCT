@@ -14,8 +14,20 @@ from qrcode.image.svg import SvgPathImage
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.models import Bicycle, BicycleQrCredential
-from app.routes.simulator import BicycleCredentialIn, allowed_operator, receive_bicycle_credential
+from app.models import (
+    AccessEvent,
+    AccessPoint,
+    Bicycle,
+    BicycleQrCredential,
+    ParkingLot,
+    ParkingSession,
+)
+from app.routes.simulator import (
+    BicycleCredentialIn,
+    allowed_operator,
+    event_out,
+    receive_bicycle_credential,
+)
 from app.security import AuthContext, as_utc, get_auth, get_db, require_roles, utcnow
 
 router = APIRouter(prefix="/api/v1", tags=["bicycle QR"])
@@ -30,8 +42,9 @@ class QrScanIn(BaseModel):
     qr_token: str = Field(min_length=30, max_length=512)
     external_event_id: str = Field(min_length=1, max_length=160)
     parking_lot_id: int = Field(gt=0)
-    access_point_id: int = Field(gt=0)
-    direction: str = Field(pattern="^(ENTRY|EXIT)$")
+    access_point_id: int | None = Field(default=None, gt=0)
+    # Accepted for older clients but ignored. The direction comes from the active session.
+    direction: str | None = Field(default=None, pattern="^(ENTRY|EXIT)$")
     confidence: int = Field(default=100, ge=0, le=100)
 
 
@@ -130,13 +143,58 @@ def read_qr(body: QrScanIn, request: Request,
     if (item is None or item.revoked_at is not None or as_utc(item.expires_at) <= _now()
             or not compare_digest(item.secret_hash, _digest(token))):
         raise HTTPException(401, "Invalid or expired bicycle credential")
-    bicycle = db.get(Bicycle, item.bicycle_id)
+    bicycle = db.scalar(select(Bicycle).where(Bicycle.id == item.bicycle_id).with_for_update())
     if bicycle is None or not bicycle.is_active or bicycle.user_id != item.user_id:
         raise HTTPException(401, "Invalid bicycle credential")
     allowed_operator(db, auth, body.parking_lot_id)
+    lot = db.scalar(select(ParkingLot).where(
+        ParkingLot.id == body.parking_lot_id, ParkingLot.kind == "BICYCLE",
+    ).with_for_update())
+    if lot is None:
+        raise HTTPException(404, "Bicycle parking lot not found")
+    now = _now()
+    pending_event = db.scalar(select(AccessEvent).where(
+        AccessEvent.parking_lot_id == lot.id,
+        AccessEvent.bicycle_id == bicycle.id,
+        AccessEvent.authorization_result == "ALLOW",
+        AccessEvent.command_status == "OPENED",
+        AccessEvent.passage_confirmed_at.is_(None),
+        AccessEvent.confirmation_expires_at > now,
+    ).order_by(AccessEvent.id.desc()).limit(1))
+    if pending_event is not None:
+        pending_point = db.get(AccessPoint, pending_event.access_point_id)
+        return event_out(pending_event, pending_point)
+
+    active_session = db.scalar(select(ParkingSession).where(
+        ParkingSession.bicycle_id == bicycle.id,
+        ParkingSession.exited_at.is_(None),
+    ).with_for_update())
+    if active_session is not None and active_session.parking_lot_id != lot.id:
+        raise HTTPException(409, "This bicycle has an active session in another bicycle parking lot")
+    direction = "EXIT" if active_session is not None else "ENTRY"
+    active_points = list(db.scalars(select(AccessPoint).where(
+        AccessPoint.parking_lot_id == lot.id,
+        AccessPoint.is_active.is_(True),
+        AccessPoint.operational_status == "ACTIVE",
+    )))
+    if len(active_points) == 1 and active_points[0].direction != "BIDIRECTIONAL":
+        raise HTTPException(409, "The single bicycle QR access point must be bidirectional")
+    compatible_points = list(db.scalars(select(AccessPoint).where(
+        AccessPoint.parking_lot_id == lot.id,
+        AccessPoint.is_active.is_(True),
+        AccessPoint.operational_status == "ACTIVE",
+        AccessPoint.direction.in_((direction, "BIDIRECTIONAL")),
+    ).order_by(AccessPoint.id)))
+    bidirectional_points = [candidate for candidate in compatible_points if candidate.direction == "BIDIRECTIONAL"]
+    preferred_points = bidirectional_points or compatible_points
+    point = next((candidate for candidate in preferred_points if candidate.id == body.access_point_id), None)
+    if point is None and len(preferred_points) == 1:
+        point = preferred_points[0]
+    if point is None:
+        raise HTTPException(409, "Configure one compatible active access point, preferably bidirectional")
     data = BicycleCredentialIn(
         external_event_id=body.external_event_id, parking_lot_id=body.parking_lot_id,
-        access_point_id=body.access_point_id, direction=body.direction,
+        access_point_id=point.id, direction=direction,
         confidence=body.confidence, credential_identifier=bicycle.identifier,
     )
     return receive_bicycle_credential(data, request, auth, db)

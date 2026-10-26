@@ -5,9 +5,9 @@ import { Empty, Status } from "./ui";
 describe("shared UI", () => {
   it("renders backend decision states", () => {
     render(<><Status value="ALLOW"/><Status value="PENDING_GUARD"/><Status value="DENY"/></>);
-    expect(screen.getByText("ALLOW")).toHaveClass("badge-success");
-    expect(screen.getByText("PENDING GUARD")).toHaveClass("badge-warning");
-    expect(screen.getByText("DENY")).toHaveClass("badge-danger");
+    expect(screen.getByText("Autorizado")).toHaveClass("badge-success");
+    expect(screen.getByText("Pendiente de guardia")).toHaveClass("badge-warning");
+    expect(screen.getByText("Rechazado")).toHaveClass("badge-danger");
   });
   it("provides an empty state", () => {
     render(<Empty title="Sin sesiones"/>);
