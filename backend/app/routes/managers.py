@@ -30,6 +30,7 @@ from app.security import AuthContext, get_db, has_role, require_roles, utcnow
 from app.services.live_events import record_live_event, record_occupancy_snapshot
 from app.services.lot_policy import occupancy_snapshot, validate_lot_config
 from app.services.reservations import future_reserved_peak
+from app.services.smartcampus_occupancy import SOURCES, recompute_estimate
 
 router = APIRouter(prefix="/api/v1", tags=["manager operations"])
 LOCAL_ZONE = ZoneInfo("America/Santiago")
@@ -306,7 +307,6 @@ def manager_replace_schedule(lot_id: int, body: ScheduleReplace,
     manager_assignment(db, auth, lot_id, "can_manage_schedule")
     db.execute(select(ParkingLot).where(ParkingLot.id == lot_id).with_for_update())
     db.execute(delete(ParkingSchedule).where(ParkingSchedule.parking_lot_id == lot_id))
-    db.execute(delete(ScheduleException).where(ScheduleException.parking_lot_id == lot_id))
     for item in body.weekly:
         db.add(ParkingSchedule(parking_lot_id=lot_id, **item.model_dump()))
     db.add(AuditLog(actor_user_id=auth.user.id, action="MANAGER_SCHEDULE_REPLACE",
@@ -366,7 +366,7 @@ def manager_adjust_occupancy(lot_id: int, body: OccupancyAdjustmentIn,
                              auth: Annotated[AuthContext, Depends(require_roles("MANAGER"))],
                              db: Annotated[Session, Depends(get_db)]):
     manager_assignment(db, auth, lot_id, "can_adjust_occupancy")
-    lot = db.get(ParkingLot, lot_id)
+    lot = db.scalar(select(ParkingLot).where(ParkingLot.id == lot_id).with_for_update())
     if lot is None:
         raise HTTPException(status_code=404, detail="Parking lot not found")
     if body.count > lot.capacity:
@@ -378,8 +378,10 @@ def manager_adjust_occupancy(lot_id: int, body: OccupancyAdjustmentIn,
     db.add(AuditLog(actor_user_id=auth.user.id, action="MANAGER_OCCUPANCY_ADJUSTMENT",
                     resource_type="parking_lot", resource_id=str(lot_id),
                     details={"count": body.count, "reason": body.reason.strip(), "observation_id": row.id}))
+    estimate = {source: recompute_estimate(db, lot_id, source) for source in SOURCES}
     db.commit()
-    return {"id": row.id, "parking_lot_id": lot_id, "count": row.count, "observed_at": row.observed_at}
+    return {"id": row.id, "parking_lot_id": lot_id, "count": row.count,
+            "observed_at": row.observed_at, "smartcampus_estimate": estimate}
 
 
 @router.get("/manager/parking-lots/{lot_id}/reconciliation")
@@ -465,7 +467,7 @@ def manager_reconcile_manual_exit(
 def admin_reservations(
     _auth: Annotated[AuthContext, Depends(require_roles("ADMIN"))],
     db: Annotated[Session, Depends(get_db)],
-    status: str | None = Query(default=None, pattern="^(PENDING|CONFIRMED|CANCELLED|USED|EXPIRED)$"),
+    status: str | None = Query(default=None, pattern="^(PENDING|CONFIRMED|CANCELLED|USED|EXPIRED|NO_SHOW)$"),
     parking_lot_id: int | None = None,
     limit: Annotated[int, Query(ge=1, le=100)] = 50,
     offset: Annotated[int, Query(ge=0)] = 0,
