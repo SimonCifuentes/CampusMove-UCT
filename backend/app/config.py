@@ -10,7 +10,12 @@ class Settings(BaseSettings):
     app_env: str = "development"
     auth_secret_key: str
     access_token_minutes: int = 30
-    hikvision_mode: Literal["mock", "hikcentral"] = "mock"
+    hikvision_mode: Literal["mock", "smartcampus_mock", "smartcampus_readonly", "hikcentral", "hikcentral_readonly"] = "mock"
+    smartcampus_mode: Literal["mock", "readonly"] = "mock"
+    smartcampus_base_url: str = "https://integrasmartcampus.uct.cl/api/lectura"
+    smartcampus_api_key: str | None = None
+    smartcampus_full_plate_identity_enabled: bool = False
+    smartcampus_timeout_seconds: int = 120
     hikcentral_base_url: str | None = None
     hikcentral_user_id: str | None = None
     hikcentral_timeout_seconds: int = 10

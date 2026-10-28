@@ -6,7 +6,7 @@ from uuid import uuid4
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from pydantic import BaseModel, ConfigDict, Field, model_validator
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -265,6 +265,11 @@ def issue_open(db: Session, event: AccessEvent, point: AccessPoint, adapter,
 
 def close_barrier(db: Session, event: AccessEvent, point: AccessPoint, lot: ParkingLot,
                   adapter, *, force: bool = False) -> None:
+    if point.barrier_mode == "NORMALLY_OPEN" and point.direction == "EXIT":
+        point.barrier_state = "OPEN"
+        if hasattr(adapter, "sync_barrier_state"):
+            adapter.sync_barrier_state(point.id, "OPEN")
+        return
     if not force and point.barrier_mode == "NORMALLY_OPEN" and lot.access_policy == "OPEN":
         available = availability_for_interval(db, lot, utcnow(), utcnow() + timedelta(minutes=30))
         if available.unreserved_capacity > 0:
@@ -547,6 +552,21 @@ def guard_requests(auth: Annotated[AuthContext, Depends(require_roles("GUARD"))]
         AccessEvent.parking_lot_id.in_(ids),
     ).order_by(AccessEvent.id)
     return [event_out(item, db.get(AccessPoint, item.access_point_id)) for item in db.scalars(query)]
+
+
+@router.get("/guard/parking-lots/{lot_id}/summary")
+def guard_lot_summary(lot_id: int, auth: Annotated[AuthContext, Depends(require_roles("GUARD"))],
+                      db: Annotated[Session, Depends(get_db)]):
+    """Return a small, privacy-preserving operational summary for an assigned lot."""
+    assigned_guard(db, auth, lot_id)
+    now = utcnow()
+    upcoming = db.scalar(select(func.count()).select_from(Reservation).where(
+        Reservation.parking_lot_id == lot_id,
+        Reservation.status == "CONFIRMED",
+        Reservation.starts_at >= now,
+        Reservation.starts_at < now + timedelta(hours=2),
+    )) or 0
+    return {"parking_lot_id": lot_id, "upcoming_reservations": upcoming, "window_minutes": 120}
 
 
 @router.get("/admin/access-requests")

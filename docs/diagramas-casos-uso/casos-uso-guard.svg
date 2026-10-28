@@ -1,0 +1,55 @@
+<svg xmlns='http://www.w3.org/2000/svg' width='1700' height='2772' viewBox='0 0 1700 2772'><rect width='100%' height='100%' fill='#f5f8fc'/><text x='850' y='68' text-anchor='middle' font-family='Arial,sans-serif' font-size='38' font-weight='700' fill='#173b57'>Casos de uso — GUARD</text><text x='850' y='105' text-anchor='middle' font-family='Arial,sans-serif' font-size='19' fill='#5b6f82'>CampusMove UCT · Diagrama UML de casos de uso</text><rect x='390' y='145' width='1260' height='2572' rx='18' fill='#fff' stroke='#1d5a7a' stroke-width='3'/><text x='425' y='182' font-family='Arial,sans-serif' font-size='22' font-weight='700' fill='#1d5a7a'>Sistema: CampusMove</text><path d='M420 198H1620' stroke='#d8e4ec' stroke-width='2'/>
+<path d='M250 1443 L850 260' stroke='#9aabba' stroke-width='1.5' fill='none'/>
+<path d='M250 1443 L850 360' stroke='#9aabba' stroke-width='1.5' fill='none'/>
+<path d='M250 1443 L850 460' stroke='#9aabba' stroke-width='1.5' fill='none'/>
+<path d='M250 1443 L850 560' stroke='#9aabba' stroke-width='1.5' fill='none'/>
+<path d='M250 1443 L850 660' stroke='#9aabba' stroke-width='1.5' fill='none'/>
+<path d='M250 1443 L850 760' stroke='#9aabba' stroke-width='1.5' fill='none'/>
+<path d='M250 1443 L850 860' stroke='#9aabba' stroke-width='1.5' fill='none'/>
+<path d='M250 1443 L850 988' stroke='#9aabba' stroke-width='1.5' fill='none'/>
+<path d='M250 1443 L850 1088' stroke='#9aabba' stroke-width='1.5' fill='none'/>
+<path d='M250 1443 L850 1188' stroke='#9aabba' stroke-width='1.5' fill='none'/>
+<path d='M250 1443 L850 1288' stroke='#9aabba' stroke-width='1.5' fill='none'/>
+<path d='M250 1443 L850 1388' stroke='#9aabba' stroke-width='1.5' fill='none'/>
+<path d='M250 1443 L850 1516' stroke='#9aabba' stroke-width='1.5' fill='none'/>
+<path d='M250 1443 L850 1616' stroke='#9aabba' stroke-width='1.5' fill='none'/>
+<path d='M250 1443 L850 1716' stroke='#9aabba' stroke-width='1.5' fill='none'/>
+<path d='M250 1443 L850 1816' stroke='#9aabba' stroke-width='1.5' fill='none'/>
+<path d='M250 1443 L850 1944' stroke='#9aabba' stroke-width='1.5' fill='none'/>
+<path d='M250 1443 L850 2044' stroke='#9aabba' stroke-width='1.5' fill='none'/>
+<path d='M250 1443 L850 2144' stroke='#9aabba' stroke-width='1.5' fill='none'/>
+<path d='M250 1443 L850 2244' stroke='#9aabba' stroke-width='1.5' fill='none'/>
+<path d='M250 1443 L850 2344' stroke='#9aabba' stroke-width='1.5' fill='none'/>
+<path d='M250 1443 L850 2444' stroke='#9aabba' stroke-width='1.5' fill='none'/>
+<path d='M250 1443 L850 2544' stroke='#9aabba' stroke-width='1.5' fill='none'/>
+<g stroke='#173b57' stroke-width='5' fill='none' stroke-linecap='round'><circle cx='205' cy='1366' r='26' fill='#fff'/><path d='M205 1392V1469 M205 1416L160 1443 M205 1416L250 1443 M205 1469L168 1513 M205 1469L242 1513'/></g><text x='205' y='1547' text-anchor='middle' font-family='Arial,sans-serif' font-size='18' font-weight='700' fill='#173b57'>Guardia (GUARD)</text>
+<ellipse cx='1090' cy='260' rx='240' ry='38' fill='#edf6fa' stroke='#26718d' stroke-width='2.4'/><text x='1090' y='266' text-anchor='middle' font-family='Arial,sans-serif' font-size='17' fill='#173b57'><tspan x='1090' dy='0'>Iniciar sesión</tspan></text>
+<ellipse cx='1090' cy='360' rx='240' ry='38' fill='#edf6fa' stroke='#26718d' stroke-width='2.4'/><text x='1090' y='366' text-anchor='middle' font-family='Arial,sans-serif' font-size='17' fill='#173b57'><tspan x='1090' dy='0'>Cerrar sesión</tspan></text>
+<ellipse cx='1090' cy='460' rx='240' ry='38' fill='#edf6fa' stroke='#26718d' stroke-width='2.4'/><text x='1090' y='466' text-anchor='middle' font-family='Arial,sans-serif' font-size='17' fill='#173b57'><tspan x='1090' dy='0'>Seleccionar recinto asignado</tspan></text>
+<ellipse cx='1090' cy='560' rx='240' ry='38' fill='#edf6fa' stroke='#26718d' stroke-width='2.4'/><text x='1090' y='566' text-anchor='middle' font-family='Arial,sans-serif' font-size='17' fill='#173b57'><tspan x='1090' dy='0'>Consultar ocupación estimada</tspan></text>
+<ellipse cx='1090' cy='660' rx='240' ry='38' fill='#edf6fa' stroke='#26718d' stroke-width='2.4'/><text x='1090' y='666' text-anchor='middle' font-family='Arial,sans-serif' font-size='17' fill='#173b57'><tspan x='1090' dy='0'>Consultar solicitudes</tspan></text>
+<ellipse cx='1090' cy='760' rx='240' ry='38' fill='#edf6fa' stroke='#26718d' stroke-width='2.4'/><text x='1090' y='766' text-anchor='middle' font-family='Arial,sans-serif' font-size='17' fill='#173b57'><tspan x='1090' dy='0'>Consultar eventos de acceso</tspan></text>
+<ellipse cx='1090' cy='860' rx='240' ry='38' fill='#edf6fa' stroke='#26718d' stroke-width='2.4'/><text x='1090' y='866' text-anchor='middle' font-family='Arial,sans-serif' font-size='17' fill='#173b57'><tspan x='1090' dy='0'>Consultar notificaciones y perfil</tspan></text>
+<ellipse cx='1090' cy='988' rx='240' ry='38' fill='#edf6fa' stroke='#26718d' stroke-width='2.4'/><text x='1090' y='994' text-anchor='middle' font-family='Arial,sans-serif' font-size='17' fill='#173b57'><tspan x='1090' dy='0'>Revisar solicitud de autorización</tspan></text>
+<ellipse cx='1090' cy='1088' rx='240' ry='38' fill='#edf6fa' stroke='#26718d' stroke-width='2.4'/><text x='1090' y='1094' text-anchor='middle' font-family='Arial,sans-serif' font-size='17' fill='#173b57'><tspan x='1090' dy='0'>Aprobar o rechazar según permisos</tspan></text>
+<ellipse cx='1090' cy='1188' rx='240' ry='38' fill='#edf6fa' stroke='#26718d' stroke-width='2.4'/><text x='1090' y='1194' text-anchor='middle' font-family='Arial,sans-serif' font-size='17' fill='#173b57'><tspan x='1090' dy='0'>Registrar incidencia</tspan></text>
+<ellipse cx='1090' cy='1288' rx='240' ry='38' fill='#edf6fa' stroke='#26718d' stroke-width='2.4'/><text x='1090' y='1294' text-anchor='middle' font-family='Arial,sans-serif' font-size='17' fill='#173b57'><tspan x='1090' dy='0'>Consultar patente con datos mínimos</tspan></text>
+<ellipse cx='1090' cy='1388' rx='240' ry='38' fill='#edf6fa' stroke='#26718d' stroke-width='2.4'/><text x='1090' y='1394' text-anchor='middle' font-family='Arial,sans-serif' font-size='17' fill='#173b57'><tspan x='1090' dy='0'>Registrar orden de salida manual</tspan></text>
+<ellipse cx='1090' cy='1516' rx='240' ry='38' fill='#edf6fa' stroke='#26718d' stroke-width='2.4'/><text x='1090' y='1522' text-anchor='middle' font-family='Arial,sans-serif' font-size='17' fill='#173b57'><tspan x='1090' dy='0'>Aplicar política del recinto</tspan></text>
+<ellipse cx='1090' cy='1616' rx='240' ry='38' fill='#edf6fa' stroke='#26718d' stroke-width='2.4'/><text x='1090' y='1622' text-anchor='middle' font-family='Arial,sans-serif' font-size='17' fill='#173b57'><tspan x='1090' dy='0'>Registrar visitante sin cuenta</tspan></text>
+<ellipse cx='1090' cy='1716' rx='240' ry='38' fill='#edf6fa' stroke='#26718d' stroke-width='2.4'/><text x='1090' y='1722' text-anchor='middle' font-family='Arial,sans-serif' font-size='17' fill='#173b57'><tspan x='1090' dy='0'>Registrar acceso como visitante</tspan></text>
+<ellipse cx='1090' cy='1816' rx='240' ry='38' fill='#edf6fa' stroke='#26718d' stroke-width='2.4'/><text x='1090' y='1822' text-anchor='middle' font-family='Arial,sans-serif' font-size='17' fill='#173b57'><tspan x='1090' dy='0'>Rechazar acceso no autorizado</tspan></text>
+<ellipse cx='1090' cy='1944' rx='240' ry='38' fill='#edf6fa' stroke='#26718d' stroke-width='2.4'/><text x='1090' y='1950' text-anchor='middle' font-family='Arial,sans-serif' font-size='17' fill='#173b57'><tspan x='1090' dy='0'>Ingresar token QR manualmente</tspan></text>
+<ellipse cx='1090' cy='2044' rx='240' ry='38' fill='#edf6fa' stroke='#26718d' stroke-width='2.4'/><text x='1090' y='2050' text-anchor='middle' font-family='Arial,sans-serif' font-size='17' fill='#173b57'><tspan x='1090' dy='0'>Escanear QR con cámara autorizada</tspan></text>
+<ellipse cx='1090' cy='2144' rx='240' ry='38' fill='#edf6fa' stroke='#26718d' stroke-width='2.4'/><text x='1090' y='2150' text-anchor='middle' font-family='Arial,sans-serif' font-size='17' fill='#173b57'><tspan x='1090' dy='0'>Validar token y permiso de acceso</tspan></text>
+<ellipse cx='1090' cy='2244' rx='240' ry='38' fill='#edf6fa' stroke='#26718d' stroke-width='2.4'/><text x='1090' y='2250' text-anchor='middle' font-family='Arial,sans-serif' font-size='17' fill='#173b57'><tspan x='1090' dy='-11'>Determinar entrada o salida por sesión</tspan><tspan x='1090' dy='22'>activa</tspan></text>
+<ellipse cx='1090' cy='2344' rx='240' ry='38' fill='#edf6fa' stroke='#26718d' stroke-width='2.4'/><text x='1090' y='2350' text-anchor='middle' font-family='Arial,sans-serif' font-size='17' fill='#173b57'><tspan x='1090' dy='0'>Confirmar paso observado</tspan></text>
+<ellipse cx='1090' cy='2444' rx='240' ry='38' fill='#edf6fa' stroke='#26718d' stroke-width='2.4'/><text x='1090' y='2450' text-anchor='middle' font-family='Arial,sans-serif' font-size='17' fill='#173b57'><tspan x='1090' dy='-11'>Actualizar sesión y ocupación tras</tspan><tspan x='1090' dy='22'>confirmación</tspan></text>
+<ellipse cx='1090' cy='2544' rx='240' ry='38' fill='#edf6fa' stroke='#26718d' stroke-width='2.4'/><text x='1090' y='2550' text-anchor='middle' font-family='Arial,sans-serif' font-size='17' fill='#173b57'><tspan x='1090' dy='0'>Consultar simulador de acceso MOCK</tspan></text>
+<rect x='1360' y='539' width='250' height='42' rx='12' fill='#f1f6f8' stroke='#d5e4ea'/><text x='1485' y='566' text-anchor='middle' font-family='Arial,sans-serif' font-size='14' font-weight='700' fill='#34738a'><tspan x='1485' dy='0'>Cuenta y recinto</tspan></text>
+<rect x='1360' y='1161' width='250' height='54' rx='12' fill='#f1f6f8' stroke='#d5e4ea'/><text x='1485' y='1194' text-anchor='middle' font-family='Arial,sans-serif' font-size='14' font-weight='700' fill='#34738a'><tspan x='1485' dy='-9'>Autorizaciones e</tspan><tspan x='1485' dy='18'>incidencias</tspan></text>
+<rect x='1360' y='1645' width='250' height='42' rx='12' fill='#f1f6f8' stroke='#d5e4ea'/><text x='1485' y='1672' text-anchor='middle' font-family='Arial,sans-serif' font-size='14' font-weight='700' fill='#34738a'><tspan x='1485' dy='0'>Visitantes externos</tspan></text>
+<rect x='1360' y='2223' width='250' height='42' rx='12' fill='#f1f6f8' stroke='#d5e4ea'/><text x='1485' y='2250' text-anchor='middle' font-family='Arial,sans-serif' font-size='14' font-weight='700' fill='#34738a'><tspan x='1485' dy='0'>Bicicletero y simulador</tspan></text>
+<text x='850' y='2748' text-anchor='middle' font-family='Arial,sans-serif' font-size='14' fill='#738393'>Actor y acciones según manual CampusMove · Los permisos dependen del rol y del recinto</text></svg>
+
+

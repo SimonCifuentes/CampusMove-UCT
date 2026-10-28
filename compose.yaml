@@ -6,7 +6,7 @@ services:
       API_INTERNAL_URL: http://api:8000
       APP_ORIGIN: ${APP_ORIGIN:-http://localhost:3000}
     ports:
-      - "127.0.0.1:3000:3000"
+      - "3000:3000"
     depends_on:
       - api
   api:
@@ -21,6 +21,11 @@ services:
       HIKCENTRAL_BASE_URL: ${HIKCENTRAL_BASE_URL:-}
       HIKCENTRAL_USER_ID: ${HIKCENTRAL_USER_ID:-}
       HIKCENTRAL_TIMEOUT_SECONDS: ${HIKCENTRAL_TIMEOUT_SECONDS:-10}
+      SMARTCAMPUS_MODE: ${SMARTCAMPUS_MODE:-mock}
+      SMARTCAMPUS_BASE_URL: ${SMARTCAMPUS_BASE_URL:-https://integrasmartcampus.uct.cl/api/lectura}
+      SMARTCAMPUS_API_KEY: ${SMARTCAMPUS_API_KEY:-}
+      SMARTCAMPUS_FULL_PLATE_IDENTITY_ENABLED: ${SMARTCAMPUS_FULL_PLATE_IDENTITY_ENABLED:-false}
+      SMARTCAMPUS_TIMEOUT_SECONDS: ${SMARTCAMPUS_TIMEOUT_SECONDS:-120}
     ports:
       - "127.0.0.1:8000:8000"
     depends_on:

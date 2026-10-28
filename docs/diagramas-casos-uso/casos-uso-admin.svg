@@ -1,0 +1,56 @@
+<svg xmlns='http://www.w3.org/2000/svg' width='1700' height='2800' viewBox='0 0 1700 2800'><rect width='100%' height='100%' fill='#f5f8fc'/><text x='850' y='68' text-anchor='middle' font-family='Arial,sans-serif' font-size='38' font-weight='700' fill='#173b57'>Casos de uso — ADMIN</text><text x='850' y='105' text-anchor='middle' font-family='Arial,sans-serif' font-size='19' fill='#5b6f82'>CampusMove UCT · Diagrama UML de casos de uso</text><rect x='390' y='145' width='1260' height='2600' rx='18' fill='#fff' stroke='#1d5a7a' stroke-width='3'/><text x='425' y='182' font-family='Arial,sans-serif' font-size='22' font-weight='700' fill='#1d5a7a'>Sistema: CampusMove</text><path d='M420 198H1620' stroke='#d8e4ec' stroke-width='2'/>
+<path d='M250 1457 L850 260' stroke='#9aabba' stroke-width='1.5' fill='none'/>
+<path d='M250 1457 L850 360' stroke='#9aabba' stroke-width='1.5' fill='none'/>
+<path d='M250 1457 L850 460' stroke='#9aabba' stroke-width='1.5' fill='none'/>
+<path d='M250 1457 L850 560' stroke='#9aabba' stroke-width='1.5' fill='none'/>
+<path d='M250 1457 L850 688' stroke='#9aabba' stroke-width='1.5' fill='none'/>
+<path d='M250 1457 L850 788' stroke='#9aabba' stroke-width='1.5' fill='none'/>
+<path d='M250 1457 L850 888' stroke='#9aabba' stroke-width='1.5' fill='none'/>
+<path d='M250 1457 L850 988' stroke='#9aabba' stroke-width='1.5' fill='none'/>
+<path d='M250 1457 L850 1088' stroke='#9aabba' stroke-width='1.5' fill='none'/>
+<path d='M250 1457 L850 1216' stroke='#9aabba' stroke-width='1.5' fill='none'/>
+<path d='M250 1457 L850 1316' stroke='#9aabba' stroke-width='1.5' fill='none'/>
+<path d='M250 1457 L850 1416' stroke='#9aabba' stroke-width='1.5' fill='none'/>
+<path d='M250 1457 L850 1516' stroke='#9aabba' stroke-width='1.5' fill='none'/>
+<path d='M250 1457 L850 1644' stroke='#9aabba' stroke-width='1.5' fill='none'/>
+<path d='M250 1457 L850 1744' stroke='#9aabba' stroke-width='1.5' fill='none'/>
+<path d='M250 1457 L850 1844' stroke='#9aabba' stroke-width='1.5' fill='none'/>
+<path d='M250 1457 L850 1944' stroke='#9aabba' stroke-width='1.5' fill='none'/>
+<path d='M250 1457 L850 2044' stroke='#9aabba' stroke-width='1.5' fill='none'/>
+<path d='M250 1457 L850 2144' stroke='#9aabba' stroke-width='1.5' fill='none'/>
+<path d='M250 1457 L850 2272' stroke='#9aabba' stroke-width='1.5' fill='none'/>
+<path d='M250 1457 L850 2372' stroke='#9aabba' stroke-width='1.5' fill='none'/>
+<path d='M250 1457 L850 2472' stroke='#9aabba' stroke-width='1.5' fill='none'/>
+<path d='M250 1457 L850 2572' stroke='#9aabba' stroke-width='1.5' fill='none'/>
+<g stroke='#173b57' stroke-width='5' fill='none' stroke-linecap='round'><circle cx='205' cy='1380' r='26' fill='#fff'/><path d='M205 1406V1483 M205 1430L160 1457 M205 1430L250 1457 M205 1483L168 1527 M205 1483L242 1527'/></g><text x='205' y='1561' text-anchor='middle' font-family='Arial,sans-serif' font-size='18' font-weight='700' fill='#173b57'>Administrador (ADMIN)</text>
+<ellipse cx='1090' cy='260' rx='240' ry='38' fill='#edf6fa' stroke='#26718d' stroke-width='2.4'/><text x='1090' y='266' text-anchor='middle' font-family='Arial,sans-serif' font-size='17' fill='#173b57'><tspan x='1090' dy='0'>Iniciar sesión</tspan></text>
+<ellipse cx='1090' cy='360' rx='240' ry='38' fill='#edf6fa' stroke='#26718d' stroke-width='2.4'/><text x='1090' y='366' text-anchor='middle' font-family='Arial,sans-serif' font-size='17' fill='#173b57'><tspan x='1090' dy='0'>Cerrar sesión</tspan></text>
+<ellipse cx='1090' cy='460' rx='240' ry='38' fill='#edf6fa' stroke='#26718d' stroke-width='2.4'/><text x='1090' y='466' text-anchor='middle' font-family='Arial,sans-serif' font-size='17' fill='#173b57'><tspan x='1090' dy='0'>Consultar notificaciones y perfil</tspan></text>
+<ellipse cx='1090' cy='560' rx='240' ry='38' fill='#edf6fa' stroke='#26718d' stroke-width='2.4'/><text x='1090' y='566' text-anchor='middle' font-family='Arial,sans-serif' font-size='17' fill='#173b57'><tspan x='1090' dy='0'>Gestionar campus</tspan></text>
+<ellipse cx='1090' cy='688' rx='240' ry='38' fill='#edf6fa' stroke='#26718d' stroke-width='2.4'/><text x='1090' y='694' text-anchor='middle' font-family='Arial,sans-serif' font-size='17' fill='#173b57'><tspan x='1090' dy='0'>Gestionar recintos</tspan></text>
+<ellipse cx='1090' cy='788' rx='240' ry='38' fill='#edf6fa' stroke='#26718d' stroke-width='2.4'/><text x='1090' y='794' text-anchor='middle' font-family='Arial,sans-serif' font-size='17' fill='#173b57'><tspan x='1090' dy='0'>Gestionar puntos de acceso</tspan></text>
+<ellipse cx='1090' cy='888' rx='240' ry='38' fill='#edf6fa' stroke='#26718d' stroke-width='2.4'/><text x='1090' y='894' text-anchor='middle' font-family='Arial,sans-serif' font-size='17' fill='#173b57'><tspan x='1090' dy='0'>Gestionar personas y cuentas</tspan></text>
+<ellipse cx='1090' cy='988' rx='240' ry='38' fill='#edf6fa' stroke='#26718d' stroke-width='2.4'/><text x='1090' y='994' text-anchor='middle' font-family='Arial,sans-serif' font-size='17' fill='#173b57'><tspan x='1090' dy='0'>Asignar roles</tspan></text>
+<ellipse cx='1090' cy='1088' rx='240' ry='38' fill='#edf6fa' stroke='#26718d' stroke-width='2.4'/><text x='1090' y='1094' text-anchor='middle' font-family='Arial,sans-serif' font-size='17' fill='#173b57'><tspan x='1090' dy='0'>Gestionar permisos por recurso</tspan></text>
+<ellipse cx='1090' cy='1216' rx='240' ry='38' fill='#edf6fa' stroke='#26718d' stroke-width='2.4'/><text x='1090' y='1222' text-anchor='middle' font-family='Arial,sans-serif' font-size='17' fill='#173b57'><tspan x='1090' dy='0'>Gestionar vehículos y bicicletas</tspan></text>
+<ellipse cx='1090' cy='1316' rx='240' ry='38' fill='#edf6fa' stroke='#26718d' stroke-width='2.4'/><text x='1090' y='1322' text-anchor='middle' font-family='Arial,sans-serif' font-size='17' fill='#173b57'><tspan x='1090' dy='0'>Gestionar recursos del recinto</tspan></text>
+<ellipse cx='1090' cy='1416' rx='240' ry='38' fill='#edf6fa' stroke='#26718d' stroke-width='2.4'/><text x='1090' y='1422' text-anchor='middle' font-family='Arial,sans-serif' font-size='17' fill='#173b57'><tspan x='1090' dy='0'>Asignar guardias a recintos</tspan></text>
+<ellipse cx='1090' cy='1516' rx='240' ry='38' fill='#edf6fa' stroke='#26718d' stroke-width='2.4'/><text x='1090' y='1522' text-anchor='middle' font-family='Arial,sans-serif' font-size='17' fill='#173b57'><tspan x='1090' dy='0'>Asignar encargados a recintos</tspan></text>
+<ellipse cx='1090' cy='1644' rx='240' ry='38' fill='#edf6fa' stroke='#26718d' stroke-width='2.4'/><text x='1090' y='1650' text-anchor='middle' font-family='Arial,sans-serif' font-size='17' fill='#173b57'><tspan x='1090' dy='0'>Configurar límite global de reservas</tspan></text>
+<ellipse cx='1090' cy='1744' rx='240' ry='38' fill='#edf6fa' stroke='#26718d' stroke-width='2.4'/><text x='1090' y='1750' text-anchor='middle' font-family='Arial,sans-serif' font-size='17' fill='#173b57'><tspan x='1090' dy='0'>Configurar tolerancia de llegada</tspan></text>
+<ellipse cx='1090' cy='1844' rx='240' ry='38' fill='#edf6fa' stroke='#26718d' stroke-width='2.4'/><text x='1090' y='1850' text-anchor='middle' font-family='Arial,sans-serif' font-size='17' fill='#173b57'><tspan x='1090' dy='0'>Consultar y gestionar reservas</tspan></text>
+<ellipse cx='1090' cy='1944' rx='240' ry='38' fill='#edf6fa' stroke='#26718d' stroke-width='2.4'/><text x='1090' y='1950' text-anchor='middle' font-family='Arial,sans-serif' font-size='17' fill='#173b57'><tspan x='1090' dy='0'>Consultar reportes</tspan></text>
+<ellipse cx='1090' cy='2044' rx='240' ry='38' fill='#edf6fa' stroke='#26718d' stroke-width='2.4'/><text x='1090' y='2050' text-anchor='middle' font-family='Arial,sans-serif' font-size='17' fill='#173b57'><tspan x='1090' dy='0'>Consultar incidencias</tspan></text>
+<ellipse cx='1090' cy='2144' rx='240' ry='38' fill='#edf6fa' stroke='#26718d' stroke-width='2.4'/><text x='1090' y='2150' text-anchor='middle' font-family='Arial,sans-serif' font-size='17' fill='#173b57'><tspan x='1090' dy='0'>Consultar auditoría</tspan></text>
+<ellipse cx='1090' cy='2272' rx='240' ry='38' fill='#edf6fa' stroke='#26718d' stroke-width='2.4'/><text x='1090' y='2278' text-anchor='middle' font-family='Arial,sans-serif' font-size='17' fill='#173b57'><tspan x='1090' dy='0'>Iniciar simulación MOCK</tspan></text>
+<ellipse cx='1090' cy='2372' rx='240' ry='38' fill='#edf6fa' stroke='#26718d' stroke-width='2.4'/><text x='1090' y='2378' text-anchor='middle' font-family='Arial,sans-serif' font-size='17' fill='#173b57'><tspan x='1090' dy='0'>Pausar simulación MOCK</tspan></text>
+<ellipse cx='1090' cy='2472' rx='240' ry='38' fill='#edf6fa' stroke='#26718d' stroke-width='2.4'/><text x='1090' y='2478' text-anchor='middle' font-family='Arial,sans-serif' font-size='17' fill='#173b57'><tspan x='1090' dy='-11'>Consultar estado/requisitos de</tspan><tspan x='1090' dy='22'>integración</tspan></text>
+<ellipse cx='1090' cy='2572' rx='240' ry='38' fill='#edf6fa' stroke='#26718d' stroke-width='2.4'/><text x='1090' y='2578' text-anchor='middle' font-family='Arial,sans-serif' font-size='17' fill='#173b57'><tspan x='1090' dy='-11'>Consultar estado de cámaras sin</tspan><tspan x='1090' dy='22'>activar hardware</tspan></text>
+<rect x='1360' y='389' width='250' height='42' rx='12' fill='#f1f6f8' stroke='#d5e4ea'/><text x='1485' y='416' text-anchor='middle' font-family='Arial,sans-serif' font-size='14' font-weight='700' fill='#34738a'><tspan x='1485' dy='0'>Cuenta y campus</tspan></text>
+<rect x='1360' y='861' width='250' height='54' rx='12' fill='#f1f6f8' stroke='#d5e4ea'/><text x='1485' y='894' text-anchor='middle' font-family='Arial,sans-serif' font-size='14' font-weight='700' fill='#34738a'><tspan x='1485' dy='-9'>Recintos, puntos y</tspan><tspan x='1485' dy='18'>personas</tspan></text>
+<rect x='1360' y='1345' width='250' height='42' rx='12' fill='#f1f6f8' stroke='#d5e4ea'/><text x='1485' y='1372' text-anchor='middle' font-family='Arial,sans-serif' font-size='14' font-weight='700' fill='#34738a'><tspan x='1485' dy='0'>Activos y asignaciones</tspan></text>
+<rect x='1360' y='1867' width='250' height='54' rx='12' fill='#f1f6f8' stroke='#d5e4ea'/><text x='1485' y='1900' text-anchor='middle' font-family='Arial,sans-serif' font-size='14' font-weight='700' fill='#34738a'><tspan x='1485' dy='-9'>Reservas, reportes y</tspan><tspan x='1485' dy='18'>auditoría</tspan></text>
+<rect x='1360' y='2395' width='250' height='54' rx='12' fill='#f1f6f8' stroke='#d5e4ea'/><text x='1485' y='2428' text-anchor='middle' font-family='Arial,sans-serif' font-size='14' font-weight='700' fill='#34738a'><tspan x='1485' dy='-9'>Simulación e</tspan><tspan x='1485' dy='18'>integraciones</tspan></text>
+<text x='850' y='2776' text-anchor='middle' font-family='Arial,sans-serif' font-size='14' fill='#738393'>Actor y acciones según manual CampusMove · Los permisos dependen del rol y del recinto</text></svg>
+
+

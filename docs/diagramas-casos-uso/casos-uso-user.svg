@@ -1,0 +1,42 @@
+<svg xmlns='http://www.w3.org/2000/svg' width='1700' height='2144' viewBox='0 0 1700 2144'><rect width='100%' height='100%' fill='#f5f8fc'/><text x='850' y='68' text-anchor='middle' font-family='Arial,sans-serif' font-size='38' font-weight='700' fill='#173b57'>Casos de uso — USER</text><text x='850' y='105' text-anchor='middle' font-family='Arial,sans-serif' font-size='19' fill='#5b6f82'>CampusMove UCT · Diagrama UML de casos de uso</text><rect x='390' y='145' width='1260' height='1944' rx='18' fill='#fff' stroke='#1d5a7a' stroke-width='3'/><text x='425' y='182' font-family='Arial,sans-serif' font-size='22' font-weight='700' fill='#1d5a7a'>Sistema: CampusMove</text><path d='M420 198H1620' stroke='#d8e4ec' stroke-width='2'/>
+<path d='M250 1129 L850 260' stroke='#9aabba' stroke-width='1.5' fill='none'/>
+<path d='M250 1129 L850 360' stroke='#9aabba' stroke-width='1.5' fill='none'/>
+<path d='M250 1129 L850 460' stroke='#9aabba' stroke-width='1.5' fill='none'/>
+<path d='M250 1129 L850 560' stroke='#9aabba' stroke-width='1.5' fill='none'/>
+<path d='M250 1129 L850 660' stroke='#9aabba' stroke-width='1.5' fill='none'/>
+<path d='M250 1129 L850 760' stroke='#9aabba' stroke-width='1.5' fill='none'/>
+<path d='M250 1129 L850 860' stroke='#9aabba' stroke-width='1.5' fill='none'/>
+<path d='M250 1129 L850 988' stroke='#9aabba' stroke-width='1.5' fill='none'/>
+<path d='M250 1129 L850 1088' stroke='#9aabba' stroke-width='1.5' fill='none'/>
+<path d='M250 1129 L850 1188' stroke='#9aabba' stroke-width='1.5' fill='none'/>
+<path d='M250 1129 L850 1288' stroke='#9aabba' stroke-width='1.5' fill='none'/>
+<path d='M250 1129 L850 1388' stroke='#9aabba' stroke-width='1.5' fill='none'/>
+<path d='M250 1129 L850 1488' stroke='#9aabba' stroke-width='1.5' fill='none'/>
+<path d='M250 1129 L850 1616' stroke='#9aabba' stroke-width='1.5' fill='none'/>
+<path d='M250 1129 L850 1716' stroke='#9aabba' stroke-width='1.5' fill='none'/>
+<path d='M250 1129 L850 1816' stroke='#9aabba' stroke-width='1.5' fill='none'/>
+<path d='M250 1129 L850 1916' stroke='#9aabba' stroke-width='1.5' fill='none'/>
+<g stroke='#173b57' stroke-width='5' fill='none' stroke-linecap='round'><circle cx='205' cy='1052' r='26' fill='#fff'/><path d='M205 1078V1155 M205 1102L160 1129 M205 1102L250 1129 M205 1155L168 1199 M205 1155L242 1199'/></g><text x='205' y='1233' text-anchor='middle' font-family='Arial,sans-serif' font-size='18' font-weight='700' fill='#173b57'>Público / usuario USER</text>
+<ellipse cx='1090' cy='260' rx='240' ry='38' fill='#edf6fa' stroke='#26718d' stroke-width='2.4'/><text x='1090' y='266' text-anchor='middle' font-family='Arial,sans-serif' font-size='17' fill='#173b57'><tspan x='1090' dy='0'>Crear cuenta USER</tspan></text>
+<ellipse cx='1090' cy='360' rx='240' ry='38' fill='#edf6fa' stroke='#26718d' stroke-width='2.4'/><text x='1090' y='366' text-anchor='middle' font-family='Arial,sans-serif' font-size='17' fill='#173b57'><tspan x='1090' dy='0'>Iniciar sesión</tspan></text>
+<ellipse cx='1090' cy='460' rx='240' ry='38' fill='#edf6fa' stroke='#26718d' stroke-width='2.4'/><text x='1090' y='466' text-anchor='middle' font-family='Arial,sans-serif' font-size='17' fill='#173b57'><tspan x='1090' dy='0'>Cerrar sesión</tspan></text>
+<ellipse cx='1090' cy='560' rx='240' ry='38' fill='#edf6fa' stroke='#26718d' stroke-width='2.4'/><text x='1090' y='566' text-anchor='middle' font-family='Arial,sans-serif' font-size='17' fill='#173b57'><tspan x='1090' dy='0'>Consultar perfil</tspan></text>
+<ellipse cx='1090' cy='660' rx='240' ry='38' fill='#edf6fa' stroke='#26718d' stroke-width='2.4'/><text x='1090' y='666' text-anchor='middle' font-family='Arial,sans-serif' font-size='17' fill='#173b57'><tspan x='1090' dy='0'>Actualizar perfil</tspan></text>
+<ellipse cx='1090' cy='760' rx='240' ry='38' fill='#edf6fa' stroke='#26718d' stroke-width='2.4'/><text x='1090' y='766' text-anchor='middle' font-family='Arial,sans-serif' font-size='17' fill='#173b57'><tspan x='1090' dy='0'>Cambiar contraseña</tspan></text>
+<ellipse cx='1090' cy='860' rx='240' ry='38' fill='#edf6fa' stroke='#26718d' stroke-width='2.4'/><text x='1090' y='866' text-anchor='middle' font-family='Arial,sans-serif' font-size='17' fill='#173b57'><tspan x='1090' dy='0'>Consultar notificaciones propias</tspan></text>
+<ellipse cx='1090' cy='988' rx='240' ry='38' fill='#edf6fa' stroke='#26718d' stroke-width='2.4'/><text x='1090' y='994' text-anchor='middle' font-family='Arial,sans-serif' font-size='17' fill='#173b57'><tspan x='1090' dy='0'>Consultar resumen de inicio</tspan></text>
+<ellipse cx='1090' cy='1088' rx='240' ry='38' fill='#edf6fa' stroke='#26718d' stroke-width='2.4'/><text x='1090' y='1094' text-anchor='middle' font-family='Arial,sans-serif' font-size='17' fill='#173b57'><tspan x='1090' dy='0'>Consultar disponibilidad estimada</tspan></text>
+<ellipse cx='1090' cy='1188' rx='240' ry='38' fill='#edf6fa' stroke='#26718d' stroke-width='2.4'/><text x='1090' y='1194' text-anchor='middle' font-family='Arial,sans-serif' font-size='17' fill='#173b57'><tspan x='1090' dy='-11'>Registrar o administrar vehículo</tspan><tspan x='1090' dy='22'>propio</tspan></text>
+<ellipse cx='1090' cy='1288' rx='240' ry='38' fill='#edf6fa' stroke='#26718d' stroke-width='2.4'/><text x='1090' y='1294' text-anchor='middle' font-family='Arial,sans-serif' font-size='17' fill='#173b57'><tspan x='1090' dy='-11'>Registrar o administrar bicicleta</tspan><tspan x='1090' dy='22'>propia</tspan></text>
+<ellipse cx='1090' cy='1388' rx='240' ry='38' fill='#edf6fa' stroke='#26718d' stroke-width='2.4'/><text x='1090' y='1394' text-anchor='middle' font-family='Arial,sans-serif' font-size='17' fill='#173b57'><tspan x='1090' dy='0'>Emitir QR temporal de bicicleta</tspan></text>
+<ellipse cx='1090' cy='1488' rx='240' ry='38' fill='#edf6fa' stroke='#26718d' stroke-width='2.4'/><text x='1090' y='1494' text-anchor='middle' font-family='Arial,sans-serif' font-size='17' fill='#173b57'><tspan x='1090' dy='0'>Revocar QR de bicicleta</tspan></text>
+<ellipse cx='1090' cy='1616' rx='240' ry='38' fill='#edf6fa' stroke='#26718d' stroke-width='2.4'/><text x='1090' y='1622' text-anchor='middle' font-family='Arial,sans-serif' font-size='17' fill='#173b57'><tspan x='1090' dy='0'>Crear reserva propia</tspan></text>
+<ellipse cx='1090' cy='1716' rx='240' ry='38' fill='#edf6fa' stroke='#26718d' stroke-width='2.4'/><text x='1090' y='1722' text-anchor='middle' font-family='Arial,sans-serif' font-size='17' fill='#173b57'><tspan x='1090' dy='0'>Consultar reservas propias</tspan></text>
+<ellipse cx='1090' cy='1816' rx='240' ry='38' fill='#edf6fa' stroke='#26718d' stroke-width='2.4'/><text x='1090' y='1822' text-anchor='middle' font-family='Arial,sans-serif' font-size='17' fill='#173b57'><tspan x='1090' dy='0'>Cancelar reserva propia</tspan></text>
+<ellipse cx='1090' cy='1916' rx='240' ry='38' fill='#edf6fa' stroke='#26718d' stroke-width='2.4'/><text x='1090' y='1922' text-anchor='middle' font-family='Arial,sans-serif' font-size='17' fill='#173b57'><tspan x='1090' dy='0'>Consultar historial de accesos propios</tspan></text>
+<rect x='1360' y='539' width='250' height='42' rx='12' fill='#f1f6f8' stroke='#d5e4ea'/><text x='1485' y='566' text-anchor='middle' font-family='Arial,sans-serif' font-size='14' font-weight='700' fill='#34738a'><tspan x='1485' dy='0'>Cuenta</tspan></text>
+<rect x='1360' y='1211' width='250' height='54' rx='12' fill='#f1f6f8' stroke='#d5e4ea'/><text x='1485' y='1244' text-anchor='middle' font-family='Arial,sans-serif' font-size='14' font-weight='700' fill='#34738a'><tspan x='1485' dy='-9'>Disponibilidad y activos</tspan><tspan x='1485' dy='18'>propios</tspan></text>
+<rect x='1360' y='1745' width='250' height='42' rx='12' fill='#f1f6f8' stroke='#d5e4ea'/><text x='1485' y='1772' text-anchor='middle' font-family='Arial,sans-serif' font-size='14' font-weight='700' fill='#34738a'><tspan x='1485' dy='0'>Reservas e historial</tspan></text>
+<text x='850' y='2120' text-anchor='middle' font-family='Arial,sans-serif' font-size='14' fill='#738393'>Actor y acciones según manual CampusMove · Los permisos dependen del rol y del recinto</text></svg>
+
+

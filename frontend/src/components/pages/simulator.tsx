@@ -5,6 +5,7 @@ import { Activity, ArrowDownToLine, ArrowUpFromLine, Camera, CircleCheck, Pause,
 import { api, campusSchema, dateTime, eventSchema, listSchema, lotSchema, occupancySchema, pointSchema, sessionSchema, type AccessEvent, type User } from "@/lib/api";
 import { Empty, ErrorBox, Field, Heading, Loading, Panel, Status, useNotice } from "../ui";
 import { z } from "zod";
+import { AutonomousLane } from "../autonomous-lane";
 
 const autoActorSchema = z.object({ id: z.number(), ordinal: z.number(), type: z.string(), plate: z.string().nullable(), credential_identifier: z.string().nullable(), world_state: z.string(), next_action_at: z.string(), last_error: z.string().nullable(), last_access_event_id: z.number().nullable() }).passthrough();
 const autoEventSchema = z.object({ id: z.number(), external_event_id: z.string().nullable(), direction: z.string(), plate: z.string().nullable(), reading_status: z.string().nullable(), decision: z.string().nullable(), reason: z.string().nullable(), command_status: z.string().nullable(), passage_confirmed_at: z.string().nullable(), observed_at: z.string() }).passthrough();
@@ -22,14 +23,22 @@ export function AutonomousPanel({ user }: { user: User }) {
   const accessPoints = useQuery({ queryKey: ["points", lotId], enabled: !!lotId, queryFn: () => api(`parking-lots/${lotId}/access-points`, { schema: listSchema(pointSchema) }) });
   const hasEntryPoint = accessPoints.data?.some((point) => point.is_active && ["ENTRY", "BIDIRECTIONAL"].includes(point.direction)) ?? false;
   const run = state.data?.run || null;
+  const exitPoint = run?.cameras.some((camera) => camera.connection === "MOCK_CONNECTED" && ["EXIT", "BIDIRECTIONAL"].includes(camera.direction)) ?? false;
+  const rejectedExitEvents = run?.events.filter((event) => event.direction === "EXIT" && event.decision === "DENY" && !event.passage_confirmed_at) || [];
+  const rejectedExitReason = rejectedExitEvents[0]?.reason === "CONFIRMATION_EXPIRED"
+    ? "Venció el tiempo para confirmar el paso."
+    : rejectedExitEvents[0]?.reason === "NO_ACTIVE_SESSION" || rejectedExitEvents[0]?.reason === "NO_ACTIVE_BICYCLE_SESSION"
+      ? "No se encontró una sesión de ingreso activa."
+      : rejectedExitEvents[0]?.reason ? `Motivo: ${rejectedExitEvents[0].reason}.` : "";
   async function action(name: string, method: "POST" | "PATCH" = "POST", body?: unknown) {
     if (!run && name !== "start") return;
+    if (name === "evacuate" && !window.confirm("¿Iniciar la salida de los vehículos que siguen dentro? Se detendrán las nuevas llegadas y cada salida pasará por la autorización habitual.")) return;
     setBusy(true);
     try {
       const path = name === "start" ? "admin/simulator/start" : `admin/simulator/${run?.id}/${name}`;
-      await api(path, { method, body, schema: name === "start" ? autoStateSchema : autoStateSchema });
+      const response = await api<z.infer<typeof autoStateSchema> & { evacuation?: { queued: number; unidentifiable_sessions: number } }>(path, { method, body, schema: autoStateSchema });
       await Promise.all([client.invalidateQueries({ queryKey: ["autonomous-simulation"] }), client.invalidateQueries({ queryKey: ["sim-events"] })]);
-      notify(name === "start" ? "Simulación autónoma iniciada." : "Estado de la simulación actualizado.");
+      notify(name === "start" ? "Simulación autónoma iniciada." : name === "evacuate" ? `${response.evacuation?.queued ?? 0} salida(s) iniciada(s) por el flujo normal.${response.evacuation?.unidentifiable_sessions ? ` ${response.evacuation.unidentifiable_sessions} sesión(es) requieren revisión.` : ""}` : "Estado de la simulación actualizado.");
     } catch (cause) { notify(cause instanceof Error ? cause.message : "No se pudo actualizar la simulación.", true); }
     finally { setBusy(false); }
   }
@@ -56,6 +65,7 @@ export function AutonomousPanel({ user }: { user: User }) {
         <div className="auto-controls">
           {state.data?.status === "RUNNING" && <button className="button button-secondary" disabled={busy} onClick={() => action("pause")}><Pause size={15}/> Pausar</button>}
           {state.data?.status === "PAUSED" && <button className="button button-primary" disabled={busy} onClick={() => action("resume")}><Play size={15}/> Reanudar</button>}
+          {Math.max(run.occupancy.world_inside, run.occupancy.known) > 0 && <button className="button button-primary" disabled={busy || !exitPoint} title={!exitPoint ? "Este recinto no tiene un punto de salida activo" : "Detiene nuevas llegadas y procesa las sesiones mediante salidas simuladas"} onClick={() => action("evacuate")}><ArrowUpFromLine size={15}/> Retirar del recinto ({Math.max(run.occupancy.world_inside, run.occupancy.known)})</button>}
           {!["STOPPED", "COMPLETED", "ERROR"].includes(state.data?.status || "") && <button className="button button-secondary" disabled={busy} onClick={() => action("stop")}><Square size={14}/> Detener</button>}
           <button className="button button-secondary" disabled={busy} onClick={() => action("reset")}><RotateCcw size={15}/> Reiniciar escenario</button>
           <label className="auto-speed">Velocidad <input aria-label="Velocidad de ejecución" type="number" min="25" max="1000" value={speed} onChange={(event) => setSpeed(event.target.value)}/> %</label>
@@ -68,11 +78,8 @@ export function AutonomousPanel({ user }: { user: User }) {
           <div className="panel metric"><span className="metric-label">Dentro · observado</span><div className="metric-value">{run.occupancy.known} / {run.occupancy.capacity}</div><div className="metric-footer">{run.occupancy.available} disponibles</div></div>
           <div className="panel metric"><span className="metric-label">Visitantes / rechazados</span><div className="metric-value">{run.counters.visitors || 0} / {run.counters.denied || 0}</div><div className="metric-footer">sin cuentas ficticias</div></div>
         </div>
-        <div className="auto-lane" aria-label="Estado simulado de carril y barrera">
-          <div className="auto-lane-heading"><span>ACCESO VIRTUAL</span><span>{run.cameras.map((camera) => `${camera.name} · ${camera.direction}`).join(" · ") || "Sin cámaras"}</span></div>
-          <div className="auto-road"><div className="auto-vehicles">{run.actors.filter((actor) => ["QUEUED", "ENTRY_PENDING", "INSIDE", "EXIT_PENDING"].includes(actor.world_state)).slice(-5).map((actor) => <div key={actor.id} className={`auto-car auto-car-${actor.world_state.toLowerCase()}`} title={`${actor.plate || actor.credential_identifier || "Vehículo"} · ${actor.world_state}`}><span>{actor.type === "BICYCLE" ? "🚲" : "🚗"}</span><small>{actor.plate || actor.credential_identifier || `#${actor.ordinal}`}</small><em>{actor.world_state === "QUEUED" ? "Llegando" : actor.world_state === "INSIDE" ? "Dentro" : actor.world_state === "EXIT_PENDING" ? "Saliendo" : "Acceso"}</em></div>)}</div><div className={`auto-barrier ${run.barriers.some((barrier) => barrier.state === "OPEN") ? "auto-barrier-open" : ""}`}><i/>{run.barriers.map((barrier) => <small key={barrier.access_point_id}>{barrier.state}</small>)}</div></div>
-          <div className="auto-lane-foot"><span>Ocupación calculada desde sesiones confirmadas</span><span>{run.barriers.length} barreras MOCK · sin órdenes físicas</span></div>
-        </div>
+        {(run.counters.rejected_exits || 0) > 0 && <div className="info-strip warning-strip"><ShieldAlert size={16}/><span><strong>{run.counters.rejected_exits} salida(s) sin paso confirmado.</strong> Esos vehículos siguen dentro. {rejectedExitReason}</span></div>}
+        <AutonomousLane run={run} status={state.data?.status || "IDLE"}/>
         {run.occupancy.unobserved_difference > 0 && <div className="info-strip warning-strip">Hay una diferencia de {run.occupancy.unobserved_difference} entre el mundo simulado y la ocupación observada. Sin cámara de salida, CampusMove conserva sus sesiones hasta una conciliación.</div>}
         {run.notes && <div className="info-strip">{run.notes}</div>}
         {run.scenario === "BICYCLE_HIGH_DEMAND" && <div className="info-strip">Identificación de prueba mediante credencial MOCK. No genera ni valida un QR institucional.</div>}
