@@ -24,13 +24,17 @@ from app.facility_schemas import (
     ScheduleReplace,
 )
 from app.models import (
+    AccessEvent,
     AccessPoint,
     AuditLog,
+    BarrierCommand,
     Campus,
     GuardAssignment,
     ManagerAssignment,
     ParkingLot,
+    ParkingSession,
     ParkingSchedule,
+    SimulationRun,
     ScheduleException,
 )
 from app.security import AuthContext, get_auth, get_db, has_role, require_roles
@@ -361,13 +365,15 @@ def create_access_point(
     lot = get_admin_lot(db, lot_id)
     if body.operational_status == "ACTIVE" and not lot.is_active:
         raise HTTPException(status_code=409, detail="Cannot activate a point in an inactive lot")
-    if body.barrier_mode == "NORMALLY_OPEN" and (lot.access_policy != "OPEN" or body.direction == "EXIT"):
-        raise HTTPException(status_code=422, detail="Normally open barrier requires an OPEN entry point")
+    if body.barrier_mode == "NORMALLY_OPEN" and body.direction != "EXIT" and lot.access_policy != "OPEN":
+        raise HTTPException(status_code=422, detail="Normally open entry requires an OPEN access policy")
     data = body.model_dump()
     point = AccessPoint(
         parking_lot_id=lot_id, **data,
         is_active=body.operational_status == "ACTIVE",
     )
+    if body.barrier_mode == "NORMALLY_OPEN" and body.direction == "EXIT":
+        point.barrier_state = "OPEN"
     db.add(point)
     try:
         db.flush()
@@ -417,6 +423,7 @@ def update_access_point(
     ).with_for_update())
     if point is None:
         raise HTTPException(status_code=404, detail="Access point not found")
+    previous_mode, previous_direction = point.barrier_mode, point.direction
     changes = body.model_dump(exclude_unset=True)
     if any(value is None and key not in {"device_reference", "integration_config"} for key, value in changes.items()):
         raise HTTPException(status_code=422, detail="Required access point fields cannot be null")
@@ -424,10 +431,14 @@ def update_access_point(
         setattr(point, key, value)
     if point.operational_status == "ACTIVE" and not lot.is_active:
         raise HTTPException(status_code=409, detail="Cannot activate a point in an inactive lot")
-    if point.barrier_mode == "NORMALLY_OPEN" and (lot.access_policy != "OPEN" or point.direction == "EXIT"):
-        raise HTTPException(status_code=422, detail="Normally open barrier requires an OPEN entry point")
+    if point.barrier_mode == "NORMALLY_OPEN" and point.direction != "EXIT" and lot.access_policy != "OPEN":
+        raise HTTPException(status_code=422, detail="Normally open entry requires an OPEN access policy")
     point.is_active = point.operational_status == "ACTIVE"
     if not point.is_active:
+        point.barrier_state = "CLOSED"
+    elif point.barrier_mode == "NORMALLY_OPEN" and point.direction == "EXIT":
+        point.barrier_state = "OPEN"
+    elif previous_mode == "NORMALLY_OPEN" and previous_direction == "EXIT":
         point.barrier_state = "CLOSED"
     audit(db, auth.user.id, "ACCESS_POINT_UPDATE", "access_point", point_id, changes)
     try:
@@ -436,6 +447,54 @@ def update_access_point(
         conflict(db, exc, "Access point name or code already exists in this lot")
     db.refresh(point)
     return point
+
+
+@router.delete("/parking-lots/{lot_id}/access-points/{point_id}")
+def remove_access_point(
+    lot_id: int, point_id: int,
+    auth: Annotated[AuthContext, Depends(require_roles("ADMIN"))],
+    db: Annotated[Session, Depends(get_db)],
+):
+    """Remove an unused point, or retire it while preserving operational history."""
+    point = db.scalar(select(AccessPoint).where(
+        AccessPoint.id == point_id, AccessPoint.parking_lot_id == lot_id,
+    ).with_for_update())
+    if point is None:
+        raise HTTPException(status_code=404, detail="No se encontró el punto de acceso")
+
+    active_runs = db.scalars(select(SimulationRun).where(
+        SimulationRun.status.in_(("RUNNING", "PAUSED")),
+    )).all()
+    if any((run.settings or {}).get("parking_lot_id") == lot_id for run in active_runs):
+        raise HTTPException(
+            status_code=409,
+            detail="Detén la simulación activa del recinto antes de retirar sus puntos de acceso.",
+        )
+
+    has_history = any((
+        db.scalar(select(AccessEvent.id).where(AccessEvent.access_point_id == point_id).limit(1)) is not None,
+        db.scalar(select(BarrierCommand.id).where(BarrierCommand.access_point_id == point_id).limit(1)) is not None,
+        db.scalar(select(ParkingSession.id).where(
+            (ParkingSession.entry_access_point_id == point_id)
+            | (ParkingSession.exit_access_point_id == point_id),
+        ).limit(1)) is not None,
+    ))
+
+    if has_history:
+        point.operational_status = "INACTIVE"
+        point.is_active = False
+        point.barrier_state = "CLOSED"
+        action = "ACCESS_POINT_DEACTIVATE"
+        outcome = {"deleted": False, "inactive": True, "history_retained": True}
+    else:
+        db.delete(point)
+        action = "ACCESS_POINT_DELETE"
+        outcome = {"deleted": True, "inactive": False, "history_retained": False}
+
+    audit(db, auth.user.id, action, "access_point", point_id,
+          {"parking_lot_id": lot_id, **outcome})
+    db.commit()
+    return {"id": point_id, **outcome}
 
 
 @router.get("/parking-lots/{lot_id}/schedules", response_model=ScheduleOut)
