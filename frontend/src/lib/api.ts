@@ -3,6 +3,7 @@ import { z } from "zod";
 const nullableString = z.string().nullable();
 export const userSchema = z.object({
   id: z.number(), email: z.string(), full_name: z.string(), is_active: z.boolean(), roles: z.array(z.string()),
+  rut: nullableString.optional(), career: nullableString.optional(),
 });
 export const campusSchema = z.object({
   id: z.number(), name: z.string(), code: z.string(), address: nullableString,
@@ -22,12 +23,12 @@ export const pointSchema = z.object({
 export const vehicleSchema = z.object({
   id: z.number(), plate: z.string(), vehicle_type: z.string(), brand: nullableString,
   model: nullableString, color: nullableString, description: nullableString, is_active: z.boolean(),
-  user_id: z.number().optional(),
+  user_id: z.number().optional(), owner_full_name: nullableString.optional(), owner_email: nullableString.optional(),
 });
 export const bicycleSchema = z.object({
   id: z.number(), identifier: z.string(), brand: nullableString, model: nullableString,
   color: nullableString, serial_number: nullableString, description: nullableString,
-  is_active: z.boolean(), user_id: z.number().nullable().optional(),
+  is_active: z.boolean(), user_id: z.number().nullable().optional(), owner_full_name: nullableString.optional(), owner_email: nullableString.optional(),
 });
 export const reservationSchema = z.object({
   id: z.number(), parking_lot_id: z.number(), vehicle_id: z.number().nullable(), bicycle_id: z.number().nullable(),

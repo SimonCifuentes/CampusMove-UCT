@@ -30,6 +30,8 @@ describe("authentication form", () => {
     fireEvent.change(screen.getByLabelText("Nombre completo"), { target: { value: "Nueva Persona" } });
     fireEvent.change(screen.getByLabelText("Correo electrónico"), { target: { value: "new@uct.cl" } });
     fireEvent.change(screen.getByLabelText("Contraseña"), { target: { value: "long-password-123" } });
+    fireEvent.change(screen.getByLabelText("RUT"), { target: { value: "12.345.678-5" } });
+    fireEvent.change(screen.getByLabelText("Carrera"), { target: { value: "Ingeniería de prueba" } });
     fireEvent.click(screen.getByRole("button", { name: "Registrarme" }));
     await waitFor(() => expect(fetcher).toHaveBeenCalledTimes(2));
     expect(fetcher.mock.calls[0][0]).toBe("/api/session/register");

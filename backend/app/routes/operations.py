@@ -5,12 +5,13 @@ from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, ConfigDict, Field, field_validator
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.models import (
     AccessEvent,
+    AccessPoint,
     AuditLog,
     GuardApproval,
     GuardAssignment,
@@ -20,6 +21,8 @@ from app.models import (
     ParkingLot,
     ParkingSession,
     Role,
+    SimulationActor,
+    SimulationRun,
     User,
 )
 from app.security import AuthContext, get_db, has_role, require_roles
@@ -71,6 +74,24 @@ def assigned_guard(db: Session, auth: AuthContext, lot_id: int) -> GuardAssignme
     return assignment
 
 
+@router.get("/guard/my-assignments")
+def my_guard_assignments(
+    auth: Annotated[AuthContext, Depends(require_roles("GUARD"))],
+    db: Annotated[Session, Depends(get_db)],
+):
+    """Return only the signed-in guard's assigned lots and exception permission."""
+    assignments = db.scalars(
+        select(GuardAssignment)
+        .where(GuardAssignment.guard_user_id == auth.user.id)
+        .order_by(GuardAssignment.parking_lot_id)
+    )
+    return [
+        {"parking_lot_id": item.parking_lot_id,
+         "can_approve_exceptions": item.can_approve_exceptions}
+        for item in assignments
+    ]
+
+
 def event_out(event: AccessEvent) -> dict:
     return {
         "id": event.id, "parking_lot_id": event.parking_lot_id,
@@ -93,6 +114,93 @@ def occupancy(
         "external_confirmed_occupancy": snapshot.external_confirmed,
         "effective_occupancy": snapshot.effective,
         "occupied": snapshot.recorded,
+    }
+
+
+@router.get("/guard/parking-lots/{lot_id}/simulation")
+def guard_simulation_flow(
+    lot_id: int, auth: Annotated[AuthContext, Depends(require_roles("GUARD"))],
+    db: Annotated[Session, Depends(get_db)],
+):
+    """Expose only the active mock flow for a lot assigned to this guard."""
+    assigned_guard(db, auth, lot_id)
+    runs = db.scalars(select(SimulationRun).where(
+        SimulationRun.status.in_(("RUNNING", "PAUSED")),
+    ).order_by(SimulationRun.id.desc()).limit(20)).all()
+    run = next((candidate for candidate in runs
+                if candidate.settings.get("parking_lot_id") == lot_id), None)
+    if run is None:
+        return {"status": "IDLE", "run": None}
+
+    actors = list(db.scalars(select(SimulationActor).where(
+        SimulationActor.run_id == run.id,
+    ).order_by(SimulationActor.ordinal.desc()).limit(50)))
+    counts = dict(db.execute(select(SimulationActor.world_state, func.count()).where(
+        SimulationActor.run_id == run.id,
+    ).group_by(SimulationActor.world_state)).all())
+    points = list(db.scalars(select(AccessPoint).where(
+        AccessPoint.parking_lot_id == lot_id,
+    ).order_by(AccessPoint.id)))
+    lot = db.get(ParkingLot, lot_id)
+    snapshot = occupancy_snapshot(db, lot_id)
+    events = list(db.scalars(select(AccessEvent).where(
+        AccessEvent.source == "SIMULATOR",
+        AccessEvent.external_event_id.like(f"AUTO:{run.run_key}:%"),
+    ).order_by(AccessEvent.id.desc()).limit(8)))
+    return {
+        "status": run.status,
+        "run": {
+            "id": run.id,
+            "scenario_name": {
+                "NORMAL": "Flujo normal", "HIGH_DEMAND": "Alta demanda",
+                "BICYCLE_HIGH_DEMAND": "Alta demanda de bicicletas",
+                "MIXED_VISITORS": "Usuarios y visitantes",
+            }.get(run.scenario, run.scenario.replace("_", " ").title()),
+            "parking_lot_id": lot_id,
+            "lot_kind": lot.kind if lot else None,
+            "occupancy": {
+                "known": snapshot.effective,
+                "capacity": lot.capacity if lot else 0,
+                "available": max(0, (lot.capacity if lot else 0) - snapshot.effective),
+                "world_inside": counts.get("INSIDE", 0) + counts.get("EXIT_PENDING", 0),
+                "unobserved_difference": abs(
+                    counts.get("INSIDE", 0) + counts.get("EXIT_PENDING", 0) - snapshot.effective,
+                ),
+            },
+            "cameras": [{
+                "id": point.id, "name": point.name, "direction": point.direction,
+                "connection": "MOCK_CONNECTED" if point.is_active and point.operational_status == "ACTIVE" else "DISCONNECTED",
+            } for point in points],
+            "barriers": [{
+                "access_point_id": point.id, "state": point.barrier_state,
+                "mode": point.barrier_mode,
+            } for point in points],
+            "actors": [{
+                "id": actor.id, "ordinal": actor.ordinal, "type": actor.actor_type,
+                "plate": actor.plate, "credential_identifier": actor.bicycle_identifier,
+                "world_state": actor.world_state,
+                "inside_after_exit_rejection": actor.world_state == "INSIDE" and actor.last_error is not None,
+            } for actor in reversed(actors)],
+            "counters": {
+                "arriving": counts.get("QUEUED", 0),
+                "entry_pending": counts.get("ENTRY_PENDING", 0),
+                "inside": counts.get("INSIDE", 0) + counts.get("EXIT_PENDING", 0),
+                "exit_pending": counts.get("EXIT_PENDING", 0),
+            },
+            "points": [{
+                "id": point.id, "name": point.name, "direction": point.direction,
+                "is_active": point.is_active,
+                "operational_status": point.operational_status,
+                "barrier_state": point.barrier_state,
+            } for point in points],
+            "events": [{
+                "id": event.id, "direction": event.direction,
+                "plate": event.normalized_plate or event.observed_plate,
+                "decision": event.authorization_result,
+                "passage_confirmed_at": event.passage_confirmed_at,
+                "observed_at": event.observed_at,
+            } for event in events],
+        },
     }
 
 
@@ -207,6 +315,39 @@ def assign_guard(
         db.rollback()
         raise HTTPException(status_code=409, detail="Concurrent assignment update") from exc
     return {"guard_user_id": guard_id, "parking_lot_id": lot_id, "can_approve_exceptions": assignment.can_approve_exceptions}
+
+
+@router.get("/guard-assignments")
+def list_guard_assignments(
+    _auth: Annotated[AuthContext, Depends(require_roles("ADMIN"))],
+    db: Annotated[Session, Depends(get_db)],
+):
+    rows = db.execute(select(GuardAssignment).order_by(
+        GuardAssignment.guard_user_id, GuardAssignment.parking_lot_id,
+    ))
+    return [{"id": assignment.id, "guard_user_id": assignment.guard_user_id,
+             "parking_lot_id": assignment.parking_lot_id,
+             "can_approve_exceptions": assignment.can_approve_exceptions}
+            for (assignment,) in rows]
+
+
+@router.delete("/guard-assignments/{lot_id}/{guard_id}", status_code=204)
+def remove_guard_assignment(
+    lot_id: int, guard_id: int,
+    auth: Annotated[AuthContext, Depends(require_roles("ADMIN"))],
+    db: Annotated[Session, Depends(get_db)],
+):
+    assignment = db.scalar(select(GuardAssignment).where(
+        GuardAssignment.guard_user_id == guard_id,
+        GuardAssignment.parking_lot_id == lot_id,
+    ))
+    if assignment is None:
+        raise HTTPException(status_code=404, detail="Guard assignment not found")
+    db.add(AuditLog(actor_user_id=auth.user.id, action="GUARD_ASSIGNMENT_REMOVE",
+                    resource_type="parking_lot", resource_id=str(lot_id),
+                    details={"guard_user_id": guard_id}))
+    db.delete(assignment)
+    db.commit()
 
 
 @router.get("/audit-logs")

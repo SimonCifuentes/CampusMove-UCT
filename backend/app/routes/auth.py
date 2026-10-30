@@ -46,14 +46,15 @@ def register(body: RegisterIn, db: Annotated[Session, Depends(get_db)]):
         raise HTTPException(status_code=503, detail="Roles are not initialized")
     user = User(
         email=body.email, password_hash=hash_password(body.password),
-        full_name=body.full_name.strip(), roles=[role],
+        full_name=body.full_name.strip(), rut=body.rut, career=body.career,
+        roles=[role],
     )
     db.add(user)
     try:
         db.commit()
     except IntegrityError as exc:
         db.rollback()
-        raise HTTPException(status_code=409, detail="Email already registered") from exc
+        raise HTTPException(status_code=409, detail="Email or RUT already registered") from exc
     db.refresh(user)
     return user_out(user)
 
@@ -79,7 +80,7 @@ def login(body: LoginIn, db: Annotated[Session, Depends(get_db)]):
     throttle.failures = 0
     throttle.first_failed_at = None
     throttle.locked_until = None
-    token, expires_in = issue_token(db, user)
+    token, expires_in = issue_token(db, user, body.remember_me)
     db.commit()
     return TokenOut(access_token=token, expires_in=expires_in)
 

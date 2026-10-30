@@ -20,6 +20,7 @@ describe("guard authorization", () => {
     const fetcher = vi.fn(async (input: string, init?: RequestInit) => {
       const path = String(input);
       if (path.endsWith("/parking-lots")) return reply([lot]);
+      if (path.endsWith("/guard/my-assignments")) return reply([{ parking_lot_id: 2, can_approve_exceptions: true }]);
       if (path.endsWith("/guard/access-requests")) return reply(pending);
       if (path.endsWith("/guard/access-requests/7/approve") && init?.method === "POST") {
         expect(JSON.parse(String(init.body))).toEqual({ reason: "Patente verificada" });
@@ -50,6 +51,7 @@ describe("guard authorization", () => {
         return reply({ id: 12, status: "OPEN" }, 201);
       }
       if (path.endsWith("/parking-lots")) return reply([lot]);
+      if (path.endsWith("/guard/my-assignments")) return reply([{ parking_lot_id: 2, can_approve_exceptions: false }]);
       if (path.endsWith("/guard/access-requests")) return reply([]);
       if (path.endsWith("/parking-lots/2/sessions")) return reply([]);
       if (path.endsWith("/parking-lots/2/access-points")) return reply([]);
@@ -78,6 +80,7 @@ describe("guard authorization", () => {
     vi.stubGlobal("fetch", vi.fn(async (input: string) => {
       const path = String(input);
       if (path.endsWith("/parking-lots")) return reply([lot]);
+      if (path.endsWith("/guard/my-assignments")) return reply([{ parking_lot_id: 2, can_approve_exceptions: false }]);
       if (path.endsWith("/guard/access-requests")) return reply([]);
       if (path.endsWith("/parking-lots/2/access-points")) return reply([point]);
       if (path.endsWith("/parking-lots/2/occupancy")) return reply({ parking_lot_id: 2, capacity: 12, recorded: 0, external_confirmed: null, effective: 0, unreserved_capacity: 12 });

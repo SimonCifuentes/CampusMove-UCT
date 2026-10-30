@@ -1,4 +1,5 @@
 import asyncio
+import hashlib
 import os
 from datetime import UTC, datetime
 
@@ -54,7 +55,19 @@ def api(tmp_path):
 
 def register(api, email="user@uct.cl", password="correct-password-123", full_name="Test User"):
     request, _ = api
-    return request("POST", "/api/v1/auth/register", json={"email": email, "password": password, "full_name": full_name})
+    body = 10_000_000 + int(hashlib.sha256(email.encode()).hexdigest()[:8], 16) % 80_000_000
+    factor = 2
+    total = 0
+    for digit in reversed(str(body)):
+        total += int(digit) * factor
+        factor = 2 if factor == 7 else factor + 1
+    remainder = 11 - total % 11
+    check_digit = "0" if remainder == 11 else "K" if remainder == 10 else str(remainder)
+    rut = f"{body}-{check_digit}"
+    return request("POST", "/api/v1/auth/register", json={
+        "email": email, "password": password, "full_name": full_name,
+        "rut": rut, "career": "Ingeniería de prueba",
+    })
 
 
 def login(api, email="user@uct.cl", password="correct-password-123"):

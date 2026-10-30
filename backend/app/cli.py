@@ -9,7 +9,7 @@ from sqlalchemy import select
 from app.config import settings
 from app.db import SessionLocal
 from app.models import AccessPoint, AuditLog, Campus, ParkingLot, ParkingSchedule, Role, User
-from app.schemas import RegisterIn
+from app.schemas import AdminUserCreateIn
 from app.security import hash_password
 
 
@@ -26,7 +26,7 @@ def bootstrap_admin() -> None:
         confirmation = getpass.getpass("Repeat password: ")
         if password != confirmation:
             raise SystemExit("Passwords do not match")
-        data = RegisterIn(email=email, full_name=full_name, password=password)
+        data = AdminUserCreateIn(email=email, full_name=full_name, password=password, role="ADMIN")
         if db.scalar(select(User.id).where(User.email == data.email)) is not None:
             raise SystemExit("Email already exists")
         user = User(email=data.email, full_name=data.full_name, password_hash=hash_password(data.password), roles=[admin_role])
@@ -57,13 +57,12 @@ def seed_demo_bicycle() -> None:
                              operational_status="OPEN", description="Solo datos de prueba")
             db.add(lot)
             db.flush()
-        for code, name, direction in (("CM-DEMO-BIKE-IN", "Entrada demo", "ENTRY"),
-                                      ("CM-DEMO-BIKE-OUT", "Salida demo", "EXIT")):
-            if db.scalar(select(AccessPoint.id).where(AccessPoint.parking_lot_id == lot.id,
-                                                       AccessPoint.code == code)) is None:
-                db.add(AccessPoint(parking_lot_id=lot.id, name=name, code=code,
-                                   direction=direction, operational_status="ACTIVE",
-                                   barrier_mode="NORMAL", barrier_state="CLOSED", is_active=True))
+        code = "CM-DEMO-BIKE-ACCESS"
+        if db.scalar(select(AccessPoint.id).where(AccessPoint.parking_lot_id == lot.id,
+                                                   AccessPoint.code == code)) is None:
+            db.add(AccessPoint(parking_lot_id=lot.id, name="Acceso QR bidireccional", code=code,
+                               direction="BIDIRECTIONAL", operational_status="ACTIVE",
+                               barrier_mode="NORMAL", barrier_state="CLOSED", is_active=True))
         for day in range(7):
             if db.scalar(select(ParkingSchedule.id).where(
                 ParkingSchedule.parking_lot_id == lot.id, ParkingSchedule.day_of_week == day,

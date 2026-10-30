@@ -49,6 +49,8 @@ class User(TimestampMixin, Base):
     email: Mapped[str] = mapped_column(String(254), unique=True, nullable=False)
     password_hash: Mapped[str] = mapped_column(String(255), nullable=False)
     full_name: Mapped[str] = mapped_column(String(160), nullable=False)
+    rut: Mapped[str | None] = mapped_column(String(12), unique=True)
+    career: Mapped[str | None] = mapped_column(String(120))
     is_active: Mapped[bool] = mapped_column(Boolean, server_default=text("true"), nullable=False)
     roles: Mapped[list[Role]] = relationship(secondary="user_roles")
 
@@ -99,6 +101,18 @@ class ParkingLot(TimestampMixin, Base):
     special_rules: Mapped[dict | None] = mapped_column(JSON)
     campus: Mapped[Campus] = relationship(back_populates="lots")
     access_points: Mapped[list["AccessPoint"]] = relationship(back_populates="lot")
+
+
+class ReservationPolicy(TimestampMixin, Base):
+    __tablename__ = "reservation_policies"
+    __table_args__ = (
+        CheckConstraint("id = 1", name="singleton"),
+        CheckConstraint("max_future_reservations BETWEEN 1 AND 20", name="max_future_reservations"),
+        CheckConstraint("arrival_grace_minutes BETWEEN 0 AND 15", name="arrival_grace_minutes"),
+    )
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, default=1)
+    max_future_reservations: Mapped[int] = mapped_column(Integer, server_default=text("2"), nullable=False)
+    arrival_grace_minutes: Mapped[int] = mapped_column(Integer, server_default=text("15"), nullable=False)
 
 
 class ParkingSpace(Base):
@@ -274,7 +288,7 @@ class Reservation(TimestampMixin, Base):
     __tablename__ = "reservations"
     __table_args__ = (
         CheckConstraint("ends_at > starts_at", name="valid_interval"),
-        CheckConstraint("status IN ('PENDING', 'CONFIRMED', 'CANCELLED', 'USED', 'EXPIRED')", name="status"),
+        CheckConstraint("status IN ('PENDING', 'CONFIRMED', 'CANCELLED', 'USED', 'EXPIRED', 'NO_SHOW')", name="status"),
         CheckConstraint("(vehicle_id IS NULL) OR (bicycle_id IS NULL)", name="one_asset"),
         Index("ix_reservations_lot_interval", "parking_lot_id", "starts_at", "ends_at"),
     )

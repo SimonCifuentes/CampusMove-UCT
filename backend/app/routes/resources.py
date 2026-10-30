@@ -10,7 +10,7 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app.models import AuditLog, Bicycle, ParkingSession, Reservation, Vehicle
+from app.models import AuditLog, Bicycle, ParkingSession, Reservation, User, Vehicle
 from app.routes.operations import assigned_guard
 from app.security import AuthContext, get_auth, get_db, require_roles, utcnow
 from app.services.asset_registry import classify_plate, normalize_plate
@@ -62,6 +62,8 @@ class VehicleOut(BaseModel):
 
 class VehicleAdminOut(VehicleOut):
     user_id: int
+    owner_full_name: str | None = None
+    owner_email: str | None = None
 
 
 def clean_identifier(value: str) -> str:
@@ -133,6 +135,16 @@ class BicycleOut(BaseModel):
 
 class BicycleAdminOut(BicycleOut):
     user_id: int | None
+    owner_full_name: str | None = None
+    owner_email: str | None = None
+
+
+def admin_asset_data(asset, owner: User | None = None) -> dict:
+    """Expose owner identity only on ADMIN asset endpoints."""
+    data = {column.key: getattr(asset, column.key) for column in asset.__table__.columns}
+    data["owner_full_name"] = owner.full_name if owner else None
+    data["owner_email"] = owner.email if owner else None
+    return data
 
 
 class ReservationOut(BaseModel):
@@ -296,16 +308,17 @@ def delete_bicycle(bicycle_id: int, auth: Annotated[AuthContext, Depends(get_aut
 @router.get("/admin/vehicles", response_model=list[VehicleAdminOut], tags=["administration"])
 def admin_vehicles(auth: Annotated[AuthContext, Depends(require_roles("ADMIN"))],
                    db: Annotated[Session, Depends(get_db)], user_id: int | None = Query(default=None, ge=1)):
-    query = select(Vehicle)
+    query = select(Vehicle, User).outerjoin(User, User.id == Vehicle.user_id)
     if user_id is not None:
         query = query.where(Vehicle.user_id == user_id)
-    return list(db.scalars(query.order_by(Vehicle.id)))
+    return [admin_asset_data(vehicle, owner) for vehicle, owner in db.execute(query.order_by(Vehicle.id)).all()]
 
 
 @router.get("/admin/vehicles/{vehicle_id}", response_model=VehicleAdminOut, tags=["administration"])
 def admin_get_vehicle(vehicle_id: int, auth: Annotated[AuthContext, Depends(require_roles("ADMIN"))],
                       db: Annotated[Session, Depends(get_db)]):
-    return admin_asset(db, Vehicle, vehicle_id)
+    vehicle = admin_asset(db, Vehicle, vehicle_id)
+    return admin_asset_data(vehicle, db.get(User, vehicle.user_id))
 
 
 @router.patch("/admin/vehicles/{vehicle_id}", response_model=VehicleAdminOut, tags=["administration"])
@@ -344,16 +357,17 @@ def admin_vehicle_history(vehicle_id: int, auth: Annotated[AuthContext, Depends(
 @router.get("/admin/bicycles", response_model=list[BicycleAdminOut], tags=["administration"])
 def admin_bicycles(auth: Annotated[AuthContext, Depends(require_roles("ADMIN"))],
                    db: Annotated[Session, Depends(get_db)], user_id: int | None = Query(default=None, ge=1)):
-    query = select(Bicycle)
+    query = select(Bicycle, User).outerjoin(User, User.id == Bicycle.user_id)
     if user_id is not None:
         query = query.where(Bicycle.user_id == user_id)
-    return list(db.scalars(query.order_by(Bicycle.id)))
+    return [admin_asset_data(bicycle, owner) for bicycle, owner in db.execute(query.order_by(Bicycle.id)).all()]
 
 
 @router.get("/admin/bicycles/{bicycle_id}", response_model=BicycleAdminOut, tags=["administration"])
 def admin_get_bicycle(bicycle_id: int, auth: Annotated[AuthContext, Depends(require_roles("ADMIN"))],
                       db: Annotated[Session, Depends(get_db)]):
-    return admin_asset(db, Bicycle, bicycle_id)
+    bicycle = admin_asset(db, Bicycle, bicycle_id)
+    return admin_asset_data(bicycle, db.get(User, bicycle.user_id) if bicycle.user_id else None)
 
 
 @router.patch("/admin/bicycles/{bicycle_id}", response_model=BicycleAdminOut, tags=["administration"])
