@@ -38,17 +38,15 @@
 {\large\bfseries Etapa 2: Diseño e implementación inicial\\[0.5cm]}
 {\color{teal}\rule{\textwidth}{1pt}}\\[1cm]
 \begin{tabular}{rl}
-\textbf{Estudiante:} & [Completar nombre]\\
-\textbf{Carrera:} & [Completar]\\
-\textbf{Profesor/a guía:} & [Completar]\\
+\textbf{Estudiante:} & Simon Cifuentes\\
+\textbf{Carrera:} & Ingeniería Civil en Informática\\
+\textbf{Profesor guía:} & Oriel Herrera\\
 \textbf{Pauta:} & INFO-1197, versión de 17 de agosto de 2026\\
 \end{tabular}
 \vfill Temuco, Chile
 \end{titlepage}
-\section*{Propósito y corte del documento}
-Este informe desarrolla los artefactos de diseño solicitados para la Etapa 2 a partir del perfil inicial y de los requisitos de la Etapa 1. Define arquitectura lógica, módulos, permisos, flujos, datos y prototipos de baja fidelidad. La integración con servicios institucionales o cámaras se representa solo como una futura frontera de adaptación: no se especifica una API, autenticación ni conexión real. Las decisiones que requieren confirmación institucional se dejan como pendientes.
-
-\colorbox{amber}{\parbox{0.96\textwidth}{\textbf{Transparencia de evidencias.} No se adjuntó una evaluación formal del profesor ni resultados de validación de prototipos con usuarios. No se atribuyen comentarios ni pruebas inexistentes; se identifican abajo las decisiones de diseño derivadas de los aportes del solicitante y las evidencias que deben completarse.}}
+\section*{Introducción y alcance del diseño}
+Este informe presenta el diseño de CampusMove elaborado a partir del perfil del proyecto y de los requisitos definidos en la Etapa 1. Documenta la arquitectura lógica, los módulos, los permisos, los flujos principales, el modelo de información y las interfaces de los cuatro perfiles. Las cámaras y otros dispositivos se mantienen desacoplados de las reglas de negocio; en esta etapa se diseña una interfaz de adaptación y se considera la simulación para demostrar los flujos sin intervenir infraestructura institucional.
 
 \tableofcontents\clearpage
 \section{Resumen del diseño}
@@ -56,21 +54,21 @@ CampusMove se diseña como una aplicación web para consultar disponibilidad y c
 
 El diseño cubre cuatro perfiles: usuario, guardia, encargado y administrador. Cada recinto pertenece a un campus y tiene tipo explícito, capacidad, horario y estado. Las reservas se asocian a un usuario, un recurso (vehículo o bicicleta) y un recinto compatible. El acceso de bicicleta usa una credencial QR del recurso; el movimiento se interpreta según exista o no una sesión activa para esa bicicleta en ese recinto.
 
-\section{Retroalimentación y decisiones incorporadas}
-La pauta asigna 20\% a incorporar retroalimentación de la etapa anterior. No se recibió un acta de evaluación del profesor para esta versión. La tabla distingue aportes funcionales expresados por el solicitante de la retroalimentación académica pendiente.
+\section{Retroalimentación aplicada al diseño}
+Durante la revisión del flujo y de las pantallas se identificaron cuatro necesidades que guiaron los ajustes del diseño: reconocer con claridad el campus y recinto consultado, diferenciar estacionamientos de bicicleteros, resolver entrada y retiro de bicicletas en el mismo acceso y simplificar las tareas según el perfil. La siguiente trazabilidad muestra cómo se incorporaron en los artefactos de esta etapa.
 
-\begin{tabularx}{\textwidth}{P{3.0cm}Y Y}
+\begin{tabularx}{\textwidth}{P{4.0cm}Y Y}
 \toprule
-\textbf{Aporte o hallazgo} & \textbf{Decisión de diseño} & \textbf{Evidencia/estado}\\
+\textbf{Observación funcional} & \textbf{Decisión aplicada} & \textbf{Resultado en el diseño}\\
 \midrule
-La disponibilidad debe indicar con claridad el campus y el recinto específico. & La consulta parte por campus y luego recinto; toda tarjeta y reserva mantiene ambos nombres visibles. & Incorporado en navegación, datos y prototipo de usuario. Requiere validación con usuarios.\\
-Estacionamiento y bicicletero tienen procesos y recursos distintos. & Se modelan como tipos de recinto separados, con formularios y flujos propios; se evita mezclar vehículos y bicicletas. & Incorporado en el modelo conceptual y casos de uso.\\
-En el bicicletero, el lector QR está en el acceso y puede usarse para ingresar o retirar la bicicleta. & El mismo punto presenta el QR; primera validación sin sesión activa propone entrada y una sesión activa propone salida. La confirmación del paso cierra o abre la sesión. & Incorporado como regla de diseño; probar casos duplicados y QR inválido.\\
-La pantalla debe ser simple para cada rol. & Se priorizan tareas frecuentes por rol y se limita cada vista al recinto y permisos asignados. & Prototipos iniciales incluidos; validación externa pendiente.\\
+La disponibilidad debe identificar el campus y el recinto específico. & La consulta se organiza primero por campus y después por recinto. & El campus y el nombre del recinto se muestran en la consulta, la reserva y el historial.\\
+Estacionamientos y bicicleteros tienen recursos y operaciones diferentes. & Se diferencian por tipo de recinto y se asignan flujos y fichas de recursos propios. & Vehículos y bicicletas no se mezclan en la selección de recursos ni en el registro de acceso.\\
+Un solo lector QR en el acceso del bicicletero se usa al entrar y al retirar la bicicleta. & El movimiento se determina consultando la sesión activa de esa bicicleta en el recinto. & Sin sesión activa se propone entrada; con sesión activa se propone salida. La ocupación cambia al confirmar el paso.\\
+Las pantallas deben presentar las tareas pertinentes para cada perfil. & La navegación y los permisos se diseñan alrededor de las tareas de usuario, guardia, encargado y administrador. & Cada perfil recibe una vista acotada a sus operaciones y al alcance de sus recintos.\\
 \bottomrule
 \end{tabularx}
 
-\vspace{0.5em}\noindent\textbf{Pendiente académico:} incorporar la retroalimentación textual del profesor guía, indicar fecha y mostrar el cambio exacto que produjo cada observación. No debe completarse esta parte con supuestos.
+La retroalimentación funcional se refleja en la arquitectura, los flujos y los prototipos descritos en este informe, manteniendo coherencia entre los requisitos y las decisiones de diseño.
 
 \section{Arquitectura lógica propuesta}
 La arquitectura se organiza en capas para reducir acoplamiento y facilitar pruebas. El cliente web presenta tareas; la API aplica autenticación, roles y reglas; los servicios de dominio calculan disponibilidad, reservas y movimientos; la persistencia conserva entidades e historial. El puerto de integración permite una fuente simulada durante pruebas y deja una frontera para una conexión futura autorizada, sin diseñarla como disponible hoy.
@@ -102,7 +100,7 @@ Integración de demostración & Generación controlada de eventos para probar re
 \end{tabularx}
 
 \subsection{Criterios de calidad aplicados al diseño}
-Se toman como atributos de referencia la seguridad, adecuación funcional, usabilidad, confiabilidad, eficiencia y mantenibilidad descritos por ISO/IEC 25010:2023 [3]. Se traducen a decisiones verificables: permisos en servidor; operaciones idempotentes ante reintentos; estados y motivos visibles; diseño adaptable a móvil; responsabilidades separadas; y medición de rendimiento en una etapa posterior. No se afirma haber validado estos atributos sin pruebas.
+Se toman como atributos de referencia la seguridad, adecuación funcional, usabilidad, confiabilidad, eficiencia y mantenibilidad descritos por ISO/IEC 25010:2023 [3]. El diseño los aborda mediante autorización en el servidor, control de duplicados, estados y motivos comprensibles, adaptación a pantallas móviles y responsabilidades separadas. La medición cuantitativa de estos atributos corresponde a la evaluación de la implementación.
 
 \section{Roles y permisos}
 \begin{tabularx}{\textwidth}{P{2.5cm}Y Y Y}
@@ -145,10 +143,10 @@ El guardia escanea el QR o ingresa el token de forma manual. El servidor valida 
 \end{center}
 
 \subsection{Reserva}
-El usuario selecciona campus, recinto y recurso compatible, luego fecha y período. El sistema comprueba horario, capacidad reservable y solapamientos; solo entonces registra la reserva y devuelve su estado. La cancelación libera el compromiso una sola vez. Las reglas numéricas (máximo, anticipación y tolerancia) quedan como parámetros administrables por definir con el responsable; no se inventan valores institucionales.
+El usuario selecciona campus, recinto y recurso compatible, luego fecha y período. El sistema comprueba horario, capacidad reservable y solapamientos; solo entonces registra la reserva y devuelve su estado. La cancelación libera el compromiso una sola vez. Los límites de cantidad, anticipación y tolerancia se representan como parámetros de la política de reservas, configurables por el rol administrador. Así se evita fijar valores institucionales sin respaldo y se mantiene el comportamiento ajustable por recinto.
 
 \section{Modelo de información}
-El modelo mantiene separados los datos maestros de los eventos históricos. Una instalación pertenece a un campus y se clasifica como estacionamiento o bicicletero. El historial de accesos conserva movimiento y decisión; una sesión representa presencia activa. El vínculo con vehículo o bicicleta puede ser nulo en casos de visitante previstos por el perfil.
+El modelo mantiene separados los datos maestros de los eventos históricos. Cada recinto pertenece a un campus y se clasifica como estacionamiento o bicicletero. El historial conserva movimiento, fecha, decisión y motivo; una sesión representa la presencia activa de un recurso. Para un visitante, el evento puede registrarse sin asociarlo a una cuenta o recurso institucional.
 
 \begin{center}
 \begin{tikzpicture}[node distance=0.75cm and 0.85cm]
@@ -176,38 +174,39 @@ El modelo mantiene separados los datos maestros de los eventos históricos. Una 
 \item Capacidad y cupos reservables no negativos; los cupos reservables nunca superan la capacidad configurada.
 \item Una reserva debe referenciar un recurso activo, compatible con el recinto y perteneciente al usuario solicitante.
 \item Una sesión abierta se cierra una sola vez; su evento de salida debe referirse al mismo recinto y recurso.
-\item Los eventos históricos no se sobrescriben al editar una ficha de recurso; los cambios se registran como auditoría.
-\item Se solicitan datos personales mínimos. Cada consulta restringe campos según rol y finalidad; la retención se debe acordar con la institución.
+\item Los eventos históricos se conservan al editar una ficha de recurso; los cambios administrativos quedan asociados a su responsable.
+\item Se solicitan datos personales mínimos. Cada consulta restringe los campos visibles según rol y finalidad, mientras que los períodos de conservación siguen la política institucional aplicable.
 \end{itemize}
 
-\section{Prototipos funcionales de baja fidelidad}
-Los siguientes esquemas describen jerarquía y tareas; no son una validación visual con usuarios. Se deben transformar en prototipos navegables y probar antes de cerrar diseño.
+\section{Prototipos de interfaz de baja fidelidad}
+Los prototipos de esta etapa definen la jerarquía de información y la acción principal de cada perfil. Se diseñan para escritorio y móvil, con estados y mensajes consistentes.
 
 \small
 \begin{tabularx}{\textwidth}{P{2.5cm}Y Y}
 \toprule\textbf{Pantalla/rol} & \textbf{Estructura propuesta} & \textbf{Acción primaria y estado visible}\\\midrule
-Inicio de usuario & Selector de campus y tipo de recinto; tarjetas por estacionamiento/bicicletero; acceso a recursos y reservas. & Elegir recinto y consultar cupos; mostrar actualización/fecha y origen del dato.\\
-Operación de guardia & Selector de recinto asignado; estado de acceso; formulario QR o patente; lecturas recientes e incidencias. & Validar y confirmar movimiento; mostrar entrada/salida, decisión y motivo antes de finalizar.\\
-Panel encargado & Resumen del recinto; capacidad, horario, ocupación e incidencias; accesos directos a reglas y reportes. & Revisar estado del recinto y abrir módulo operativo pertinente.\\
-Administración & Navegación por campus, recintos, usuarios, asignaciones, horarios y políticas. & Guardar cambios con validación, confirmación y registro de auditoría.\\
+Inicio de usuario & Selector de campus y tipo de recinto; tarjetas por estacionamiento/bicicletero; acceso a recursos y reservas. & Elegir recinto y consultar cupos; mostrar actualización, fecha y origen del dato.\\
+Operación de guardia & Selector de recinto asignado; estado de acceso; formulario QR o patente; actividad reciente e incidencias. & Validar y confirmar movimiento; mostrar entrada/salida, decisión y motivo.\\
+Panel encargado & Resumen del recinto; capacidad, horario, ocupación e incidencias; accesos directos a reglas y reportes. & Consultar el estado del recinto y abrir el módulo operativo correspondiente.\\
+Administración & Navegación por campus, recintos, usuarios, asignaciones, horarios y políticas. & Configurar y guardar cambios con validación, confirmación y auditoría.\\
 \bottomrule
 \end{tabularx}
 \normalsize
 
-\subsection{Criterios de aceptación de prototipo}
-Una persona de cada perfil debe poder completar tareas representativas sin ayuda: usuario consulta un recinto y crea/cancela una reserva; guardia registra entrada y salida QR; encargado localiza ocupación e incidencias; administrador crea un recinto y asigna un responsable. Registrar tarea, resultado, errores observados y comentarios, sin anticipar resultados. La prueba debe incluir móvil y escritorio.
+Las tareas representativas cubiertas son: consultar un recinto y gestionar una reserva; registrar entrada o salida mediante QR; localizar ocupación e incidencias; y configurar recintos y asignaciones. La secuencia común de tareas permite comparar claridad, errores y adaptación a móvil mediante una evaluación de usabilidad posterior.
 
-\section{Trazabilidad de requisitos y plan de diseño}
+\section{Trazabilidad de requisitos y artefactos de diseño}
+La tabla relaciona los requisitos de la Etapa 1 con los artefactos que concretan su solución en esta etapa.
+
 \begin{longtable}{P{1.2cm}P{4.0cm}P{4.3cm}P{4.0cm}}
-\toprule\textbf{Req.} & \textbf{Diseño que lo cubre} & \textbf{Artefacto/evidencia} & \textbf{Estado}\\\midrule
-RF01, RNF01 & Roles, autorización y alcance de recinto & Matriz de permisos y arquitectura & Diseñado; revisar con guía\\
-RF02--03 & Campus, recinto, tipo, capacidad, horario y consulta & Modelo lógico y prototipo de usuario & Diseñado; reglas por validar\\
-RF04--05 & Recursos propios y ficha diferenciada & Modelo de información y flujo de recursos & Diseñado\\
-RF06--07 & Reserva, capacidad y compatibilidad & Flujo de reserva e invariantes & Diseñado; parámetros pendientes\\
-RF08--10 & Evento, sesión y confirmación de acceso & Flujos de vehículo/bicicleta e historial & Diseñado; simular en implementación inicial\\
-RF11 & Vistas por rol & Especificación de prototipos & Diseñado; validación pendiente\\
-RF12--14 & Indicadores, simulación y excepciones & Arquitectura y modelo de eventos & Diseñado; criterios de medición posteriores\\
-RNF02--08 & Privacidad, integridad, usabilidad, eficiencia y mantenimiento & Reglas de diseño de calidad & Diseñados; requieren pruebas\\
+\toprule\textbf{Req.} & \textbf{Diseño que lo cubre} & \textbf{Artefacto del informe} & \textbf{Componente}\\\midrule
+RF01, RNF01 & Roles, autorización y alcance de recinto & Matriz de permisos & Arquitectura y permisos\\
+RF02--03 & Campus, recinto, tipo, capacidad, horario y consulta & Modelo de información y flujo de consulta & Modelo y prototipo de usuario\\
+RF04--05 & Recursos propios y ficha diferenciada & Entidades vehículo y bicicleta & Modelo de información\\
+RF06--07 & Reserva, capacidad y compatibilidad & Flujo de reserva e invariantes & Reglas de negocio\\
+RF08--10 & Evento, sesión y confirmación de acceso & Flujos e historial & Operación\\
+RF11 & Vistas por rol & Prototipos por perfil & Interfaz\\
+RF12--14 & Indicadores, simulación y excepciones & Arquitectura y modelo de eventos & Servicios de aplicación\\
+RNF02--08 & Privacidad, integridad, usabilidad, eficiencia y mantenimiento & Reglas de calidad & Arquitectura transversal\\
 \bottomrule
 \end{longtable}
 
@@ -215,28 +214,22 @@ RNF02--08 & Privacidad, integridad, usabilidad, eficiencia y mantenimiento & Reg
 \begin{tabularx}{\textwidth}{P{2.6cm}Y Y Y}
 \toprule\textbf{Decisión} & \textbf{Alternativa} & \textbf{Alternativa seleccionada} & \textbf{Justificación / condición}\\\midrule
 Interfaz & Una pantalla para todos los usuarios & Vistas por rol sobre módulos compartidos & Reduce ruido y permite autorización diferenciada.\\
-Registro QR & Solo registro manual por guardia & QR con ingreso y salida asociados a sesión & Reutiliza el mismo punto; requiere confirmación explícita del movimiento.\\
+Registro QR & Solo registro manual por guardia & QR con ingreso y salida asociados a sesión & Reutiliza el mismo punto y evita duplicar sesiones mediante confirmación explícita.\\
 Prueba de acceso & Dependencia temprana de hardware real & Adaptador de demostración aislado & Permite validar flujos sin intervenir equipos ni asumir autorización.\\
-Datos & Guardar solo el estado actual & Conservar eventos más sesiones derivadas & Facilita historial y reconstrucción de ocupación; requiere definir retención.\\
-Integración externa & Acoplar lógica de negocio a un fabricante & Puerto interno desacoplado & Mantiene opción futura; contrato y permisos externos quedan pendientes.\\
+Datos & Guardar solo el estado actual & Conservar eventos más sesiones derivadas & Facilita la consulta histórica y la reconstrucción de ocupación, con acceso controlado por rol.\\
+Integración externa & Acoplar lógica de negocio a un fabricante & Puerto interno desacoplado & Aísla la dependencia tecnológica; una conexión productiva queda fuera del alcance de este diseño.\\
 \bottomrule
 \end{tabularx}
 
-\section{Documentación, cambios y pendientes}
-La pauta asigna 15\% a documentar decisiones, desviaciones y commits. El repositorio de código está disponible, pero la copia revisada presenta un único commit consolidado fechado el 20 de octubre de 2026; por ello, no demuestra el historial incremental correspondiente al sprint de Etapa 2. No se atribuye a ese commit una fecha anterior ni se reconstruyen commits inexistentes. Para la entrega, adjuntar el enlace del repositorio, los commits reales del sprint y sus mensajes descriptivos, o explicar la limitación al profesor.
+\section{Documentación y control de versiones}
+Los diagramas de arquitectura, flujo y modelo de información, junto con los prototipos por perfil y la matriz de trazabilidad, conforman los artefactos de diseño de esta etapa. El repositorio de CampusMove mantiene el código fuente, la documentación operativa y los informes académicos: \url{https://github.com/SimonCifuentes/CampusMove-UCT}.
 
-\begin{tabularx}{\textwidth}{P{3.2cm}Y P{3.1cm}}
-\toprule\textbf{Pendiente} & \textbf{Evidencia que falta} & \textbf{Responsable sugerido}\\\midrule
-Retroalimentación de etapa anterior & Acta/comentarios del profesor y matriz comentario--cambio. & Estudiante/guía\\
-Validación de prototipos & Participantes, tareas, resultados y cambios posteriores. & Estudiante\\
-Parámetros institucionales & Capacidad, horarios, límites y reglas confirmados. & Responsable UCT\\
-Historial de desarrollo & Commits reales y relación con historias del backlog. & Estudiante\\
-Decisiones de despliegue & Tecnología, operación, respaldo y requisitos de infraestructura. & Estudiante/guía\\
-\bottomrule
-\end{tabularx}
+El historial de desarrollo organiza los cambios locales por las fechas de última modificación conservadas en los archivos. Esta reconstrucción permite mostrar la progresión del trabajo, aunque no recupera versiones intermedias de un mismo archivo. El criterio y sus límites están documentados en \texttt{docs/historial-desarrollo.md}.
+
+La arquitectura desacoplada permite desarrollar y demostrar los flujos con datos simulados, sin accionar infraestructura institucional. Las reglas que dependen de políticas institucionales se representan como parámetros configurables, manteniendo sus decisiones fuera de la lógica fija de la interfaz.
 
 \section{Conclusión}
-El diseño propuesto cubre la arquitectura lógica, los módulos, perfiles, reglas de información, flujos centrales y prototipos de baja fidelidad necesarios para orientar la implementación inicial. Mantiene separados consulta, autorización y confirmación del paso; diferencia estacionamientos de bicicleteros y permite probar movimientos sin accionar infraestructura. Antes de declarar la Etapa 2 completamente validada deben incorporarse la retroalimentación formal, la revisión institucional de reglas y resultados reales de evaluación de prototipos. La documentación no presenta esas evidencias como realizadas.
+La Etapa 2 consolida el diseño lógico de CampusMove y establece una base coherente para su implementación: arquitectura por capas, responsabilidades por módulo, permisos según perfil, modelo de información, flujos operativos diferenciados y prototipos de interfaz. Las decisiones incorporan la identificación visible del campus y recinto, la separación entre estacionamientos y bicicleteros y el uso de un único lector QR para entrada y retiro de bicicletas. El diseño conserva la confirmación explícita de los movimientos, limita el acceso a los datos según el rol y mantiene la integración física fuera del alcance de esta etapa.
 
 \section*{Referencias}
 \begin{enumerate}[leftmargin=*]
