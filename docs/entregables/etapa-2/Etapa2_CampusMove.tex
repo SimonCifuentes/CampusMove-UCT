@@ -1,0 +1,247 @@
+\documentclass[10pt,letterpaper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-nodecimaldot]{babel}
+\usepackage{lmodern,geometry,microtype,setspace}
+\geometry{margin=2.15cm}
+\setstretch{1.08}
+\usepackage{booktabs,tabularx,longtable,array}
+\usepackage[table]{xcolor}
+\usepackage{enumitem}
+\setlist{nosep,leftmargin=*}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit,calc}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=teal!60!black,urlcolor=blue!60!black}
+\usepackage{fancyhdr}
+\pagestyle{fancy}\fancyhf{}
+\lhead{CampusMove UCT}\rhead{Etapa 2: Diseño}\cfoot{\thepage}
+\setlength{\headheight}{13pt}
+\usepackage{titlesec}
+\titleformat{\section}{\large\bfseries\color{teal!65!black}}{\thesection}{0.7em}{}
+\titleformat{\subsection}{\normalsize\bfseries\color{black!80}}{\thesubsection}{0.7em}{}
+\definecolor{teal}{RGB}{0,132,124}
+\definecolor{pale}{RGB}{235,247,245}
+\definecolor{amber}{RGB}{255,246,229}
+\definecolor{ink}{RGB}{34,55,71}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\tikzset{box/.style={draw=teal!70!black,rounded corners=3pt,fill=pale,align=center,text width=3.1cm,minimum height=0.85cm,font=\small},smallbox/.style={draw=teal!60!black,rounded corners=3pt,fill=white,align=center,text width=2.7cm,minimum height=0.7cm,font=\footnotesize},line/.style={-Latex,thick,draw=ink!75}}
+\begin{document}
+\begin{titlepage}
+\centering\vspace*{1.2cm}
+{\Large UNIVERSIDAD CATÓLICA DE TEMUCO\\[0.2cm]}
+{\large Trabajo de Título -- INFO-1197\\[1.1cm]}
+{\color{teal}\rule{\textwidth}{1pt}}\\[0.6cm]
+{\Huge\bfseries CampusMove UCT\\[0.35cm]}
+{\Large Plataforma para estacionamientos y bicicleteros universitarios\\[0.75cm]}
+{\large\bfseries Etapa 2: Diseño e implementación inicial\\[0.5cm]}
+{\color{teal}\rule{\textwidth}{1pt}}\\[1cm]
+\begin{tabular}{rl}
+\textbf{Estudiante:} & [Completar nombre]\\
+\textbf{Carrera:} & [Completar]\\
+\textbf{Profesor/a guía:} & [Completar]\\
+\textbf{Pauta:} & INFO-1197, versión de 17 de agosto de 2026\\
+\end{tabular}
+\vfill Temuco, Chile
+\end{titlepage}
+\section*{Propósito y corte del documento}
+Este informe desarrolla los artefactos de diseño solicitados para la Etapa 2 a partir del perfil inicial y de los requisitos de la Etapa 1. Define arquitectura lógica, módulos, permisos, flujos, datos y prototipos de baja fidelidad. La integración con servicios institucionales o cámaras se representa solo como una futura frontera de adaptación: no se especifica una API, autenticación ni conexión real. Las decisiones que requieren confirmación institucional se dejan como pendientes.
+
+\colorbox{amber}{\parbox{0.96\textwidth}{\textbf{Transparencia de evidencias.} No se adjuntó una evaluación formal del profesor ni resultados de validación de prototipos con usuarios. No se atribuyen comentarios ni pruebas inexistentes; se identifican abajo las decisiones de diseño derivadas de los aportes del solicitante y las evidencias que deben completarse.}}
+
+\tableofcontents\clearpage
+\section{Resumen del diseño}
+CampusMove se diseña como una aplicación web para consultar disponibilidad y centralizar recursos, reservas y movimientos de acceso en estacionamientos y bicicleteros. El modelo separa las reglas del negocio de la interfaz y de cualquier dispositivo; un registro de lectura no equivale por sí solo a un paso confirmado ni cambia la ocupación. La ocupación registrada se deriva de sesiones de acceso confirmadas. Para demostrar los flujos sin intervenir infraestructura, se contempla un adaptador simulado identificable como tal.
+
+El diseño cubre cuatro perfiles: usuario, guardia, encargado y administrador. Cada recinto pertenece a un campus y tiene tipo explícito, capacidad, horario y estado. Las reservas se asocian a un usuario, un recurso (vehículo o bicicleta) y un recinto compatible. El acceso de bicicleta usa una credencial QR del recurso; el movimiento se interpreta según exista o no una sesión activa para esa bicicleta en ese recinto.
+
+\section{Retroalimentación y decisiones incorporadas}
+La pauta asigna 20\% a incorporar retroalimentación de la etapa anterior. No se recibió un acta de evaluación del profesor para esta versión. La tabla distingue aportes funcionales expresados por el solicitante de la retroalimentación académica pendiente.
+
+\begin{tabularx}{\textwidth}{P{3.0cm}Y Y}
+\toprule
+\textbf{Aporte o hallazgo} & \textbf{Decisión de diseño} & \textbf{Evidencia/estado}\\
+\midrule
+La disponibilidad debe indicar con claridad el campus y el recinto específico. & La consulta parte por campus y luego recinto; toda tarjeta y reserva mantiene ambos nombres visibles. & Incorporado en navegación, datos y prototipo de usuario. Requiere validación con usuarios.\\
+Estacionamiento y bicicletero tienen procesos y recursos distintos. & Se modelan como tipos de recinto separados, con formularios y flujos propios; se evita mezclar vehículos y bicicletas. & Incorporado en el modelo conceptual y casos de uso.\\
+En el bicicletero, el lector QR está en el acceso y puede usarse para ingresar o retirar la bicicleta. & El mismo punto presenta el QR; primera validación sin sesión activa propone entrada y una sesión activa propone salida. La confirmación del paso cierra o abre la sesión. & Incorporado como regla de diseño; probar casos duplicados y QR inválido.\\
+La pantalla debe ser simple para cada rol. & Se priorizan tareas frecuentes por rol y se limita cada vista al recinto y permisos asignados. & Prototipos iniciales incluidos; validación externa pendiente.\\
+\bottomrule
+\end{tabularx}
+
+\vspace{0.5em}\noindent\textbf{Pendiente académico:} incorporar la retroalimentación textual del profesor guía, indicar fecha y mostrar el cambio exacto que produjo cada observación. No debe completarse esta parte con supuestos.
+
+\section{Arquitectura lógica propuesta}
+La arquitectura se organiza en capas para reducir acoplamiento y facilitar pruebas. El cliente web presenta tareas; la API aplica autenticación, roles y reglas; los servicios de dominio calculan disponibilidad, reservas y movimientos; la persistencia conserva entidades e historial. El puerto de integración permite una fuente simulada durante pruebas y deja una frontera para una conexión futura autorizada, sin diseñarla como disponible hoy.
+
+\begin{center}
+\begin{tikzpicture}[node distance=0.65cm and 0.9cm]
+\node[box] (actors) {Personas\\Usuario, Guardia, Encargado, Administrador};
+\node[box,right=of actors] (web) {Interfaz web\\vistas según rol};
+\node[box,right=of web] (api) {API de aplicación\\sesión y autorización};
+\node[box,right=of api] (domain) {Servicios de dominio\\recintos, reservas, accesos};
+\node[box,below=of domain] (data) {Persistencia\\usuarios, recursos, sesiones, eventos};
+\node[smallbox,below=of api] (port) {Puerto de integración\\contrato interno};
+\node[smallbox,left=of port] (mock) {Adaptador simulado\\sin hardware};
+\node[smallbox,right=of port] (future) {Fuente externa\\solo tras autorización};
+\draw[line] (actors)--(web); \draw[line] (web)--(api); \draw[line] (api)--(domain); \draw[line] (domain)--(data); \draw[line] (api)--(port); \draw[line] (mock)--(port); \draw[line] (port)--(future);
+\end{tikzpicture}
+\end{center}
+
+\subsection{Responsabilidad de los módulos}
+\begin{tabularx}{\textwidth}{P{3.0cm}Y Y}
+\toprule\textbf{Módulo} & \textbf{Responsabilidad} & \textbf{Límite}\\\midrule
+Identidad y permisos & Inicio/cierre de sesión, roles, asignación de recinto y autorización de operaciones. & La interfaz no sustituye controles aplicados por el servidor.\\
+Recintos y horarios & Campus, estacionamientos, bicicleteros, capacidad, estado, puntos y horario. & Los cambios de configuración requieren rol autorizado.\\
+Recursos & Fichas de vehículos y bicicletas vinculadas a su propietario. & Un usuario administra sus recursos; personal ve solo datos mínimos necesarios para operar.\\
+Reservas & Solicitud, disponibilidad, cancelación y estado. & Una reserva no implica apertura física ni confirma presencia.\\
+Accesos & Decisión, confirmación de movimiento, sesión activa e historial. & Solo la confirmación válida modifica ocupación registrada.\\
+Integración de demostración & Generación controlada de eventos para probar recorridos funcionales. & Los datos simulados se identifican; no se envían órdenes a equipos reales.\\
+\bottomrule
+\end{tabularx}
+
+\subsection{Criterios de calidad aplicados al diseño}
+Se toman como atributos de referencia la seguridad, adecuación funcional, usabilidad, confiabilidad, eficiencia y mantenibilidad descritos por ISO/IEC 25010:2023 [3]. Se traducen a decisiones verificables: permisos en servidor; operaciones idempotentes ante reintentos; estados y motivos visibles; diseño adaptable a móvil; responsabilidades separadas; y medición de rendimiento en una etapa posterior. No se afirma haber validado estos atributos sin pruebas.
+
+\section{Roles y permisos}
+\begin{tabularx}{\textwidth}{P{2.5cm}Y Y Y}
+\toprule\textbf{Rol} & \textbf{Puede realizar} & \textbf{Alcance} & \textbf{Restricción principal}\\\midrule
+Usuario & Consultar recintos, administrar sus vehículos/bicicletas, solicitar o cancelar reservas y consultar su actividad. & Sus propios datos y recintos habilitados. & No consulta ni modifica datos de terceros ni configura recintos.\\
+Guardia & Consultar ocupación e historial operativo, validar acceso, registrar incidencia y resolver excepciones autorizadas. & Recintos que le fueron asignados. & No cambia políticas generales; las excepciones dependen de permiso específico.\\
+Encargado & Revisar indicadores, horarios, capacidad, solicitudes y operación del recinto. & Recintos asignados. & No administra cuentas globales ni permisos institucionales.\\
+Administrador & Administrar usuarios, campus, recintos, parámetros y asignaciones; consultar reportes. & Alcance institucional. & Las acciones sensibles quedan auditadas.\\
+\bottomrule
+\end{tabularx}
+
+\section{Flujos principales}
+\subsection{Vehículo: consulta y registro de movimiento}
+\begin{enumerate}
+\item El vehículo llega al acceso y se obtiene una lectura o se registra manualmente el evento de prueba.
+\item El sistema valida recinto, punto, dirección operativa, horario, disponibilidad, reserva y política configurada.
+\item Se presenta una decisión: autorizado, rechazado o revisión por personal. El motivo se registra y se comunica al guardia.
+\item La ocupación cambia únicamente tras confirmar el paso. Una salida se asocia a una sesión activa; sin ella, se solicita revisión manual en vez de reducir el conteo.
+\item El evento y el cambio de sesión quedan en el historial del recinto.
+\end{enumerate}
+
+\subsection{Bicicleta: QR de entrada y retiro en un mismo acceso}
+El guardia escanea el QR o ingresa el token de forma manual. El servidor valida credencial, estado de bicicleta, usuario, recinto y sesión. Si no hay sesión activa, prepara una entrada; si hay una sesión activa, propone una salida. La interfaz muestra explícitamente el movimiento antes de confirmar. El escaneo repetido no duplica sesiones. QR inválido, bicicleta inactiva, sesión inconsistente o recinto cerrado genera un resultado explicable y registro para revisión.
+
+\begin{center}
+\begin{tikzpicture}[node distance=0.55cm and 0.65cm]
+\node[smallbox] (start) {Leer QR\\o token};
+\node[smallbox,right=of start] (valid) {Validar credencial,\\recinto y bicicleta};
+\node[diamond,draw=teal!70!black,fill=white,aspect=2,align=center,right=of valid,font=\footnotesize] (session) {¿Sesión\\activa?};
+\node[smallbox,above right=0.4cm and 0.7cm of session] (exit) {Proponer salida\\de la bicicleta};
+\node[smallbox,below right=0.4cm and 0.7cm of session] (entry) {Proponer entrada\\de la bicicleta};
+\node[smallbox,right=1.2cm of session] (confirm) {Confirmar paso\\y guardar evento};
+\node[smallbox,below=0.8cm of valid] (review) {Rechazar o enviar\\a revisión con motivo};
+\draw[line] (start)--(valid); \draw[line] (valid)--(session);
+\draw[line] (session)--node[above,sloped,font=\scriptsize]{Sí}(exit);
+\draw[line] (session)--node[below,sloped,font=\scriptsize]{No}(entry);
+\draw[line] (exit)--(confirm); \draw[line] (entry)--(confirm);
+\draw[line] (valid)--node[left,font=\scriptsize]{No válido}(review);
+\end{tikzpicture}
+\end{center}
+
+\subsection{Reserva}
+El usuario selecciona campus, recinto y recurso compatible, luego fecha y período. El sistema comprueba horario, capacidad reservable y solapamientos; solo entonces registra la reserva y devuelve su estado. La cancelación libera el compromiso una sola vez. Las reglas numéricas (máximo, anticipación y tolerancia) quedan como parámetros administrables por definir con el responsable; no se inventan valores institucionales.
+
+\section{Modelo de información}
+El modelo mantiene separados los datos maestros de los eventos históricos. Una instalación pertenece a un campus y se clasifica como estacionamiento o bicicletero. El historial de accesos conserva movimiento y decisión; una sesión representa presencia activa. El vínculo con vehículo o bicicleta puede ser nulo en casos de visitante previstos por el perfil.
+
+\begin{center}
+\begin{tikzpicture}[node distance=0.75cm and 0.85cm]
+\node[box] (campus) {Campus\\id, nombre, estado};
+\node[box,right=of campus] (facility) {Recinto\\id, campus, tipo, capacidad, estado};
+\node[smallbox,above right=0.45cm and 0.65cm of facility] (schedule) {Horario y\\excepciones};
+\node[smallbox,below right=0.45cm and 0.65cm of facility] (point) {Punto de\\acceso};
+\node[box,below=1.05cm of campus] (user) {Usuario\\id, rol, datos de cuenta};
+\node[smallbox,right=of user] (assets) {Vehículo / Bicicleta\\propietario, atributos};
+\node[box,right=of assets] (reservation) {Reserva\\usuario, recinto, recurso, período};
+\node[box,below=of assets] (access) {Evento de acceso\\tipo, fecha, decisión, motivo};
+\node[box,right=of access] (session) {Sesión activa\\recurso, recinto, entrada/salida};
+\draw[line] (campus)--node[above,font=\scriptsize]{1:N}(facility);
+\draw[line] (facility)--(schedule); \draw[line] (facility)--(point);
+\draw[line] (user)--(assets); \draw[line] (user) to[bend left=12] (reservation);
+\draw[line] (facility) to[bend left=10] (reservation);
+\draw[line] (assets)--(reservation); \draw[line] (facility) to[bend right=18] (access);
+\draw[line] (user)--(access); \draw[line] (assets)--(access); \draw[line] (access)--(session);
+\end{tikzpicture}
+\end{center}
+
+\subsection{Reglas de integridad y privacidad}
+\begin{itemize}
+\item Identificadores únicos para campus, recintos y recursos dentro de sus ámbitos; claves foráneas para conservar consistencia.
+\item Capacidad y cupos reservables no negativos; los cupos reservables nunca superan la capacidad configurada.
+\item Una reserva debe referenciar un recurso activo, compatible con el recinto y perteneciente al usuario solicitante.
+\item Una sesión abierta se cierra una sola vez; su evento de salida debe referirse al mismo recinto y recurso.
+\item Los eventos históricos no se sobrescriben al editar una ficha de recurso; los cambios se registran como auditoría.
+\item Se solicitan datos personales mínimos. Cada consulta restringe campos según rol y finalidad; la retención se debe acordar con la institución.
+\end{itemize}
+
+\section{Prototipos funcionales de baja fidelidad}
+Los siguientes esquemas describen jerarquía y tareas; no son una validación visual con usuarios. Se deben transformar en prototipos navegables y probar antes de cerrar diseño.
+
+\small
+\begin{tabularx}{\textwidth}{P{2.5cm}Y Y}
+\toprule\textbf{Pantalla/rol} & \textbf{Estructura propuesta} & \textbf{Acción primaria y estado visible}\\\midrule
+Inicio de usuario & Selector de campus y tipo de recinto; tarjetas por estacionamiento/bicicletero; acceso a recursos y reservas. & Elegir recinto y consultar cupos; mostrar actualización/fecha y origen del dato.\\
+Operación de guardia & Selector de recinto asignado; estado de acceso; formulario QR o patente; lecturas recientes e incidencias. & Validar y confirmar movimiento; mostrar entrada/salida, decisión y motivo antes de finalizar.\\
+Panel encargado & Resumen del recinto; capacidad, horario, ocupación e incidencias; accesos directos a reglas y reportes. & Revisar estado del recinto y abrir módulo operativo pertinente.\\
+Administración & Navegación por campus, recintos, usuarios, asignaciones, horarios y políticas. & Guardar cambios con validación, confirmación y registro de auditoría.\\
+\bottomrule
+\end{tabularx}
+\normalsize
+
+\subsection{Criterios de aceptación de prototipo}
+Una persona de cada perfil debe poder completar tareas representativas sin ayuda: usuario consulta un recinto y crea/cancela una reserva; guardia registra entrada y salida QR; encargado localiza ocupación e incidencias; administrador crea un recinto y asigna un responsable. Registrar tarea, resultado, errores observados y comentarios, sin anticipar resultados. La prueba debe incluir móvil y escritorio.
+
+\section{Trazabilidad de requisitos y plan de diseño}
+\begin{longtable}{P{1.2cm}P{4.0cm}P{4.3cm}P{4.0cm}}
+\toprule\textbf{Req.} & \textbf{Diseño que lo cubre} & \textbf{Artefacto/evidencia} & \textbf{Estado}\\\midrule
+RF01, RNF01 & Roles, autorización y alcance de recinto & Matriz de permisos y arquitectura & Diseñado; revisar con guía\\
+RF02--03 & Campus, recinto, tipo, capacidad, horario y consulta & Modelo lógico y prototipo de usuario & Diseñado; reglas por validar\\
+RF04--05 & Recursos propios y ficha diferenciada & Modelo de información y flujo de recursos & Diseñado\\
+RF06--07 & Reserva, capacidad y compatibilidad & Flujo de reserva e invariantes & Diseñado; parámetros pendientes\\
+RF08--10 & Evento, sesión y confirmación de acceso & Flujos de vehículo/bicicleta e historial & Diseñado; simular en implementación inicial\\
+RF11 & Vistas por rol & Especificación de prototipos & Diseñado; validación pendiente\\
+RF12--14 & Indicadores, simulación y excepciones & Arquitectura y modelo de eventos & Diseñado; criterios de medición posteriores\\
+RNF02--08 & Privacidad, integridad, usabilidad, eficiencia y mantenimiento & Reglas de diseño de calidad & Diseñados; requieren pruebas\\
+\bottomrule
+\end{longtable}
+
+\subsection{Alternativas técnicas evaluadas}
+\begin{tabularx}{\textwidth}{P{2.6cm}Y Y Y}
+\toprule\textbf{Decisión} & \textbf{Alternativa} & \textbf{Alternativa seleccionada} & \textbf{Justificación / condición}\\\midrule
+Interfaz & Una pantalla para todos los usuarios & Vistas por rol sobre módulos compartidos & Reduce ruido y permite autorización diferenciada.\\
+Registro QR & Solo registro manual por guardia & QR con ingreso y salida asociados a sesión & Reutiliza el mismo punto; requiere confirmación explícita del movimiento.\\
+Prueba de acceso & Dependencia temprana de hardware real & Adaptador de demostración aislado & Permite validar flujos sin intervenir equipos ni asumir autorización.\\
+Datos & Guardar solo el estado actual & Conservar eventos más sesiones derivadas & Facilita historial y reconstrucción de ocupación; requiere definir retención.\\
+Integración externa & Acoplar lógica de negocio a un fabricante & Puerto interno desacoplado & Mantiene opción futura; contrato y permisos externos quedan pendientes.\\
+\bottomrule
+\end{tabularx}
+
+\section{Documentación, cambios y pendientes}
+La pauta asigna 15\% a documentar decisiones, desviaciones y commits. El repositorio de código está disponible, pero la copia revisada presenta un único commit consolidado fechado el 20 de octubre de 2026; por ello, no demuestra el historial incremental correspondiente al sprint de Etapa 2. No se atribuye a ese commit una fecha anterior ni se reconstruyen commits inexistentes. Para la entrega, adjuntar el enlace del repositorio, los commits reales del sprint y sus mensajes descriptivos, o explicar la limitación al profesor.
+
+\begin{tabularx}{\textwidth}{P{3.2cm}Y P{3.1cm}}
+\toprule\textbf{Pendiente} & \textbf{Evidencia que falta} & \textbf{Responsable sugerido}\\\midrule
+Retroalimentación de etapa anterior & Acta/comentarios del profesor y matriz comentario--cambio. & Estudiante/guía\\
+Validación de prototipos & Participantes, tareas, resultados y cambios posteriores. & Estudiante\\
+Parámetros institucionales & Capacidad, horarios, límites y reglas confirmados. & Responsable UCT\\
+Historial de desarrollo & Commits reales y relación con historias del backlog. & Estudiante\\
+Decisiones de despliegue & Tecnología, operación, respaldo y requisitos de infraestructura. & Estudiante/guía\\
+\bottomrule
+\end{tabularx}
+
+\section{Conclusión}
+El diseño propuesto cubre la arquitectura lógica, los módulos, perfiles, reglas de información, flujos centrales y prototipos de baja fidelidad necesarios para orientar la implementación inicial. Mantiene separados consulta, autorización y confirmación del paso; diferencia estacionamientos de bicicleteros y permite probar movimientos sin accionar infraestructura. Antes de declarar la Etapa 2 completamente validada deben incorporarse la retroalimentación formal, la revisión institucional de reglas y resultados reales de evaluación de prototipos. La documentación no presenta esas evidencias como realizadas.
+
+\section*{Referencias}
+\begin{enumerate}[leftmargin=*]
+\item Universidad Católica de Temuco / INFO-1197. (2026). \textit{Pauta y rúbrica de evaluación del curso de Trabajo de Título}, 17 de agosto de 2026.
+\item Universidad Católica de Temuco. (2026). \textit{Perfil de Proyecto de Trabajo de Título: CampusMove}. Documento proporcionado por el estudiante.
+\item International Organization for Standardization. (2023). \textit{ISO/IEC 25010:2023 -- Product quality model}. \url{https://www.iso.org/standard/78176.html}.
+\end{enumerate}
+\end{document}
