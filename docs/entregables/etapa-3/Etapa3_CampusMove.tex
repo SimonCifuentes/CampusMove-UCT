@@ -54,13 +54,13 @@ Este informe documenta la implementación de CampusMove y la verificación funci
 \section{Resumen}
 CampusMove es una aplicación web de apoyo a la gestión de estacionamientos y bicicleteros universitarios. La implementación incluye una API, una interfaz por roles y persistencia relacional. Permite administrar recintos y recursos, consultar disponibilidad, gestionar reservas, registrar movimientos de acceso y revisar eventos. Los perfiles USER, GUARD, MANAGER y ADMIN tienen vistas y permisos diferenciados.
 
-Los movimientos se separan en lectura, decisión de autorización, confirmación de paso y actualización de sesión/ocupación. Esta separación evita que una lectura de patente o un evento simulado se interprete automáticamente como un paso físico. La aplicación dispone de un simulador MOCK persistente para demostrar recorridos sin enviar órdenes a cámaras o barreras. La verificación documentada incluye pruebas de backend, frontend y recorridos E2E; las integraciones físicas institucionales no forman parte de los resultados.
+Los movimientos se separan en lectura, decisión de autorización, confirmación de paso y actualización de sesión/ocupación. Esta separación evita que una lectura de patente o un evento simulado se interprete automáticamente como un paso físico. La aplicación dispone de un simulador MOCK persistente para demostrar recorridos sin enviar órdenes a cámaras o barreras. La UCT proporcionó una API institucional de lectura que CampusMove consulta de forma manual y de solo lectura. Esta vía entrega observaciones de acceso; no equivale a una conexión directa con las cámaras ni a confirmación del paso físico. La verificación documentada incluye pruebas de backend, frontend y recorridos E2E; no certifica cámaras o barreras físicas.
 
 \section{Objetivo de la etapa}
 Implementar las funciones prioritarias de CampusMove conforme al diseño, y verificar los flujos de consulta, recursos, reservas y accesos mediante pruebas reproducibles, manteniendo separados los datos simulados de las operaciones institucionales.
 
 \section{Tecnologías y arquitectura implementada}
-El sistema se organiza en cliente web, API, servicios de dominio y base de datos. La interfaz consume la API a través de rutas del servidor; las reglas de autorización y negocio se aplican en el backend. La persistencia conserva entidades operativas, reservas, eventos, sesiones y auditoría. Los adaptadores desacoplan el dominio de las fuentes de eventos.
+El sistema se organiza en cliente web, API, servicios de dominio y base de datos. La interfaz consume la API a través de rutas del servidor; las reglas de autorización y negocio se aplican en el backend. La persistencia conserva entidades operativas, reservas, eventos, sesiones y auditoría. Los adaptadores desacoplan el dominio de las fuentes de eventos. La consulta a la API Smart Campus de la UCT se mantiene separada de los eventos MOCK y no requiere conectar directamente una cámara al sistema.
 
 \begin{center}
 \begin{tikzpicture}[
@@ -71,8 +71,8 @@ El sistema se organiza en cliente web, API, servicios de dominio y base de datos
 \node[layer] (ui) {Frontend web: Next.js, React y TypeScript\\vistas para usuario, guardia, encargado y administrador};
 \node[layer,below=of ui] (api) {Backend: FastAPI y API REST versionada\\autenticación, permisos, validación y reglas de negocio};
 \node[layer,below=of api] (db) {Persistencia: PostgreSQL y SQLAlchemy\\migraciones incrementales con Alembic};
-\node[side,below left=0.8cm and 0.35cm of db] (mock) {Adaptadores MOCK\\simulación local};
-\node[side,right=0.55cm of mock] (events) {Eventos reales\\solo bajo configuración y autorización};
+\node[side,below left=0.8cm and 0.35cm of db] (mock) {Fuente de prueba\\MOCK};
+\node[side,right=0.55cm of mock] (events) {API Smart Campus UCT\\consulta manual de solo lectura};
 \draw[link] (ui)--(api);
 \draw[link] (api)--(db);
 \draw[link] (mock.north) -- ++(0,0.35) -| (api.south);
@@ -80,7 +80,7 @@ El sistema se organiza en cliente web, API, servicios de dominio y base de datos
 \end{tikzpicture}
 \end{center}
 
-La interfaz utiliza Next.js 16, React 19 y TypeScript. El backend utiliza FastAPI, SQLAlchemy y Pydantic; PostgreSQL almacena los datos y Alembic gestiona cambios de esquema. Docker Compose facilita el inicio coordinado de los servicios. Las versiones declaradas se encuentran fijadas o acotadas en los manifiestos del proyecto [1].
+La interfaz utiliza Next.js 16, React 19 y TypeScript. El backend utiliza FastAPI, SQLAlchemy y Pydantic; PostgreSQL almacena los datos y Alembic gestiona cambios de esquema. Docker Compose facilita el inicio coordinado de los servicios. Las versiones declaradas se encuentran fijadas o acotadas en los manifiestos del proyecto [1]. La fuente Smart Campus se consulta desde el backend mediante HTTPS y una clave Bearer personal; la cámara no se conecta a la aplicación ni transmite video.
 
 \section{Funciones implementadas}
 \subsection{Cuentas, roles y recintos}
@@ -101,7 +101,11 @@ El sistema persiste notificaciones operativas y evita duplicados en los flujos a
 \subsection{Simulación e integraciones}
 El simulador autónomo crea ejecuciones persistentes de demostración con vehículos, bicicletas y eventos MOCK. Las entradas y salidas reutilizan las reglas de autorización y sesión, y los identificadores idempotentes previenen duplicados. Una salida sin observación mapeada no se inventa para cerrar una sesión. La interfaz muestra estados simulados y diferencia el mundo virtual de las observaciones.
 
-Las consultas Smart Campus de solo lectura están preparadas como una fuente separada y seleccionable. Su modo MOCK no realiza llamadas a la institución. El uso de una clave institucional, la validación de mapeos y una consulta real requieren autorización y se ejecutan fuera de la verificación simulada aquí descrita. HikCentral no tiene autenticación productiva configurada en el proyecto; no se enviaron órdenes a equipos físicos ni se abrió una barrera.
+La API de lectura Smart Campus entregada por la UCT constituye la integración institucional disponible en CampusMove. El backend incorpora consultas manuales HTTPS a los endpoints \texttt{/puntos} y \texttt{/estacionamientos}, autenticadas con una clave Bearer personal. El administrador selecciona el recinto, las cámaras y el período antes de solicitar la consulta; el intervalo máximo permitido es de siete días. La fuente se identifica como Smart Campus y se mantiene separada de los registros MOCK para evitar mezclar observaciones institucionales con datos simulados.
+
+La respuesta puede incluir la patente completa, fecha y hora, punto, cámara, sentido observado y atributos del vehículo, pero excluye la fotografía y los datos del propietario. Por tratarse de una patente completa vinculable a un vehículo, su tratamiento queda restringido al propósito y al acuerdo de confidencialidad indicados por la UCT. El catálogo distingue \texttt{acercándose}, \texttt{alejándose} y \texttt{desconocido}; estos valores describen el movimiento relativo a cada cámara y no prueban por sí solos que el vehículo haya cruzado. Cada cámara debe asociarse explícitamente al punto operativo de entrada o salida; el orden de dos lecturas no se usa como sustituto de esa asignación. Una observación recibida puede alimentar la estimación e historial, pero no abre una barrera ni confirma automáticamente un paso físico.
+
+La aplicación dispone además de modo MOCK para probar el procesamiento sin llamar a la UCT. La consulta institucional es manual, no una transmisión continua en tiempo real. La integración directa con cámaras ANPR/HikCentral no está implementada: no se recibe video ni un stream directo desde el dispositivo, y no se envían órdenes a cámaras o barreras. La arquitectura desacoplada conserva un adaptador para que una conexión directa pueda evaluarse en una fase futura, tras autorización, especificación técnica, mapeo de puntos/sentidos y pruebas supervisadas. HikCentral no tiene autenticación productiva configurada.
 
 \section{Persistencia y modelo de datos}
 El esquema relacional representa campus, recintos, usuarios, asignaciones, vehículos, bicicletas, reservas, eventos de acceso, sesiones, notificaciones y ejecuciones simuladas. Las relaciones y restricciones se aplican mediante claves y validaciones en la capa de dominio. Las migraciones incorporan cambios incrementales para no depender de borrar la base de datos al actualizar la aplicación.
@@ -146,23 +150,25 @@ La aplicación se levanta localmente con Docker Compose, usando una base Postgre
 
 \section{Limitaciones y condiciones de operación}
 \begin{itemize}
-\item La cámara física de QR no se certificó en un puesto institucional; la lectura manual permite demostrar el flujo sin ese hardware.
-\item La integración HikCentral está desacoplada y documentada, pero carece de autenticación productiva suministrada por la UCT; no se controla ninguna barrera.
-\item Las consultas Smart Campus reales son manuales y de solo lectura, y requieren clave personal y uso autorizado. Las pruebas de esta etapa no utilizan esa clave.
-\item La ocupación presentada es registrada o estimada a partir de eventos disponibles. Un flujo de solo entrada no permite inferir salidas no observadas.
+\item La API Smart Campus suministra lecturas institucionales a través de consultas manuales de solo lectura. No entrega un flujo continuo de video y la consulta tiene una ventana máxima de siete días.
+\item La API puede incluir patentes completas, pero no fotografías ni datos del propietario. La patente es un dato sensible y se procesa bajo la clave personal y el acuerdo de confidencialidad de la UCT.
+\item Los sentidos acercándose, alejándose y desconocido son relativos a cada cámara. La dirección operativa de entrada o salida se asigna por el punto físico confirmado; no se deduce solo comparando el orden de lecturas.
+\item Una observación API no acciona barreras ni confirma el paso. La ocupación se actualiza según las reglas de CampusMove y los pasos confirmados; con lecturas incompletas o sin salida observada, la estimación no representa necesariamente el conteo físico.
+\item No existe conexión directa implementada con cámaras ANPR/HikCentral. La arquitectura permite considerar ese adaptador en el futuro, sujeto a autorización UCT, credenciales y especificación del equipo, mapeo de puntos, revisión de privacidad y pruebas controladas.
+\item El lector QR del navegador puede usar una cámara local autorizada, pero esa función no integra las cámaras de acceso vehicular.
 \item No se ejecutó una prueba de carga de 2\,000 usuarios simultáneos, una restauración real desde respaldo ni una evaluación formal de usabilidad.
 \item El despliegue productivo requiere configuración institucional de dominios, certificados, secretos, respaldo, retención y límites de solicitudes.
 \end{itemize}
 
 \section{Conclusión}
-La Etapa 3 materializa CampusMove como una aplicación web con API, persistencia relacional y módulos para usuarios, guardias, encargados y administradores. Los flujos principales de vehículos, bicicletas y reservas están separados de la operación física; la simulación permite demostrar el comportamiento sin accionar equipos. La verificación automatizada registrada respalda los casos funcionales y de permisos en entornos controlados. La integración con dispositivos, las pruebas en infraestructura UCT, la carga de producción y la evaluación formal con usuarios permanecen fuera de los resultados presentados.
+La Etapa 3 materializa CampusMove como una aplicación web con API, persistencia relacional y módulos para usuarios, guardias, encargados y administradores. Los flujos principales de vehículos, bicicletas y reservas están separados de la operación física; la simulación permite demostrar el comportamiento sin accionar equipos. La verificación automatizada registrada respalda los casos funcionales y de permisos en entornos controlados. La integración implementada corresponde a consultas manuales de solo lectura a la API Smart Campus entregada por la UCT; no hay conexión directa con cámaras ANPR ni control físico de barreras. Una eventual integración directa con cámaras queda como extensión futura sujeta a autorización y validación institucional. Las pruebas en infraestructura física, la carga de producción y la evaluación formal con usuarios permanecen fuera de los resultados presentados.
 
 \section*{Referencias}
 \begin{enumerate}[leftmargin=*]
 \item Cifuentes, S. (2026). \textit{CampusMove UCT: documentación técnica, guía de instalación y pruebas}. Repositorio del proyecto. \url{https://github.com/SimonCifuentes/CampusMove-UCT}.
 \item Cifuentes, S. (2026). \textit{Matriz final de requisitos y verificación}. Documento del proyecto, \texttt{docs/requirements-status.md}.
 \item Cifuentes, S. (2026). \textit{Instalación y guía de pruebas}. Documento del proyecto, \texttt{docs/testing-guide.md}.
-\item Cifuentes, S. (2026). \textit{Manual por actor y escenarios de demostración}. Documentos del proyecto, \texttt{docs/actor-manual.md} y \texttt{docs/demo-scenarios.md}.
+\item Cifuentes, S. (2026). \textit{Manual por actor y escenarios de demostración}. Documentos del proyecto, \texttt{docs/actor-manual.md} y \texttt{docs/demo-scenarios.md}.\item Cifuentes, S. (2026). \textit{Integración de lectura Smart Campus UCT}. Especificación local del contrato y sus restricciones, \texttt{docs/smartcampus-integration.md}.
 \item FastAPI. (s. f.). \textit{Documentación oficial}. \url{https://fastapi.tiangolo.com/}.
 \item PostgreSQL Global Development Group. (s. f.). \textit{Documentación oficial de PostgreSQL}. \url{https://www.postgresql.org/docs/}.
 \end{enumerate}
