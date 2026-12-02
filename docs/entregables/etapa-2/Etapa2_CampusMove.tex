@@ -132,22 +132,22 @@ El guardia escanea el QR o ingresa el token de forma manual. El servidor valida 
 
 \begin{center}
 \begin{tikzpicture}[
-  scan/.style={smallbox,text width=2.65cm,minimum height=0.85cm,font=\footnotesize},
-  decision/.style={diamond,draw=teal!70!black,fill=pale,aspect=2.05,align=center,inner sep=2pt,font=\footnotesize},
-  node distance=0.9cm and 1.0cm]
-\node[scan] (start) {Leer QR\\o ingresar token};
-\node[scan,right=of start] (valid) {Validar credencial,\\recinto y bicicleta};
-\node[decision,right=of valid] (session) {¿Tiene una\\sesión activa?};
-\node[scan,above right=0.48cm and 1.0cm of session] (exit) {Sí: proponer\\retiro de bicicleta};
-\node[scan,below right=0.48cm and 1.0cm of session] (entry) {No: proponer\\ingreso de bicicleta};
-\node[scan,right=1.15cm of session] (confirm) {Guardia confirma\\el paso y se guarda\\el movimiento};
-\node[scan,below=0.85cm of valid] (review) {Credencial inválida:\\rechazar con motivo};
+  flowbox/.style={draw=teal!70!black,rounded corners=3pt,fill=pale,align=center,text width=2.35cm,minimum height=0.78cm,font=\footnotesize},
+  decision/.style={diamond,draw=teal!70!black,fill=pale,aspect=2.0,align=center,inner sep=2pt,font=\footnotesize}]
+\node[flowbox] (start) at (0,0) {Leer QR\\o ingresar token};
+\node[flowbox] (valid) at (3.5,0) {Validar credencial,\\recinto y bicicleta};
+\node[decision] (session) at (7.1,0) {¿Sesión\\activa?};
+\node[flowbox] (exit) at (10.7,1.0) {Proponer\\retiro};
+\node[flowbox] (exitconfirm) at (14.0,1.0) {Guardia confirma\\salida y se guarda\\el evento};
+\node[flowbox] (entry) at (10.7,-1.0) {Proponer\\entrada};
+\node[flowbox] (entryconfirm) at (14.0,-1.0) {Guardia confirma\\ingreso y se guarda\\el evento};
+\node[flowbox] (review) at (3.5,-1.75) {Credencial inválida:\\rechazar con motivo};
 \draw[line] (start.east)--(valid.west);
 \draw[line] (valid.east)--(session.west);
 \draw[line] (session.east) -- node[above,sloped,font=\scriptsize]{Sí}(exit.west);
 \draw[line] (session.east) -- node[below,sloped,font=\scriptsize]{No}(entry.west);
-\draw[line] (exit.east)--(confirm.north west);
-\draw[line] (entry.east)--(confirm.south west);
+\draw[line] (exit.east)--(exitconfirm.west);
+\draw[line] (entry.east)--(entryconfirm.west);
 \draw[line] (valid.south)--node[left,font=\scriptsize]{No válido}(review.north);
 \end{tikzpicture}
 \end{center}
@@ -160,29 +160,29 @@ El modelo mantiene separados los datos maestros de los eventos históricos. Cada
 
 \begin{center}
 \begin{tikzpicture}[
-  entity/.style={box,text width=2.65cm,minimum height=0.75cm,font=\footnotesize},
-  detail/.style={smallbox,text width=2.5cm,minimum height=0.68cm,font=\scriptsize},
-  node distance=0.72cm and 0.8cm]
-% Estructura superior: organización del recinto
-\node[entity] (campus) {Campus\\id, nombre, estado};
-\node[entity,right=of campus] (facility) {Recinto\\campus, tipo, capacidad, estado};
-\node[detail,right=of facility] (schedule) {Horario y excepciones};
-\node[detail,below=0.45cm of schedule] (point) {Puntos de acceso};
-% Recursos y reservas
-\node[entity,below=1.05cm of campus] (user) {Usuario\\id, rol, datos de cuenta};
-\node[entity,right=of user] (assets) {Vehículo o bicicleta\\propietario, atributos};
-\node[entity,right=of assets] (reservation) {Reserva\\usuario, recinto, recurso, período};
-% Operación de acceso
-\node[entity,below=1.0cm of assets] (access) {Evento de acceso\\tipo, fecha, decisión, motivo};
-\node[entity,right=of access] (session) {Sesión activa\\recurso, recinto, entrada/salida};
-\draw[line] (campus)--node[above,font=\scriptsize]{1:N}(facility);
-\draw[line] (facility)--(schedule); \draw[line] (facility)--(point);
-\draw[line] (user)--(assets); \draw[line] (assets)--(reservation);
-\draw[line] (facility.south) -- ++(0,-0.42) -| node[pos=0.75,below,font=\scriptsize]{se reserva en}(reservation.north);
-\draw[line] (user.south) -- ++(0,-0.48) -| (access.west);
-\draw[line] (assets.south)--(access.north);
-\draw[line] (facility.south) -- ++(0,-1.25) -| node[pos=0.78,below,font=\scriptsize]{registra}(access.west);
-\draw[line] (access)--(session);
+  card/.style={draw=teal!70!black,rounded corners=3pt,fill=pale,align=center,text width=2.75cm,minimum height=0.82cm,font=\footnotesize},
+  detail/.style={draw=teal!60!black,rounded corners=3pt,fill=white,align=center,text width=2.75cm,minimum height=0.72cm,font=\footnotesize},
+  heading/.style={font=\small\bfseries\color{teal!65!black},anchor=west}]
+\node[heading] at (-1.55,0.1) {Configuración de recintos};
+\node[card] (campus) at (0,-0.65) {Campus\\id, nombre, estado};
+\node[card] (facility) at (4.3,-0.65) {Recinto\\campus, tipo, capacidad, estado};
+\node[detail] (schedule) at (9,-0.15) {Horario y excepciones};
+\node[detail] (point) at (9,-1.15) {Puntos de acceso};
+\draw[line] (campus.east)--node[above,font=\scriptsize]{1:N}(facility.west);
+\draw[line] (facility.east)--(schedule.west);
+\draw[line] (facility.east)--(point.west);
+
+\node[heading] at (-1.55,-2.1) {Usuarios, recursos y reservas};
+\node[card] (user) at (0,-2.8) {Usuario\\id, rol, datos de cuenta};
+\node[card] (asset) at (4.3,-2.8) {Vehículo o bicicleta\\propietario, atributos};
+\node[card] (reservation) at (9,-2.8) {Reserva\\usuario, recinto, recurso, período};
+\draw[line] (user.east)--node[above,font=\scriptsize]{posee}(asset.west);
+\draw[line] (asset.east)--node[above,font=\scriptsize]{puede reservar}(reservation.west);
+
+\node[heading] at (-1.55,-4.25) {Registro de operación};
+\node[card] (event) at (2.1,-4.95) {Evento de acceso\\movimiento, fecha, decisión, motivo};
+\node[card] (session) at (7.2,-4.95) {Sesión activa\\recurso, recinto, hora de entrada y salida};
+\draw[line] (event.east)--node[above,font=\scriptsize]{actualiza}(session.west);
 \end{tikzpicture}
 \end{center}
 
