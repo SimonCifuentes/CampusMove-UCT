@@ -1,0 +1,247 @@
+\documentclass[10pt,letterpaper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-nodecimaldot]{babel}
+\usepackage{lmodern}
+\usepackage{geometry}
+\geometry{margin=2.25cm}
+\usepackage{microtype}
+\usepackage{setspace}
+\setstretch{1.15}
+\usepackage{booktabs,longtable,tabularx,array}
+\usepackage[table]{xcolor}
+\usepackage{enumitem}
+\setlist{nosep,leftmargin=*}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=teal!60!black,urlcolor=blue!60!black}
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{CampusMove UCT}
+\rhead{Etapa 1}
+\cfoot{\thepage}
+\setlength{\headheight}{13pt}
+\usepackage{titlesec}
+\titleformat{\section}{\large\bfseries\color{teal!65!black}}{\thesection}{0.7em}{}
+\titleformat{\subsection}{\normalsize\bfseries\color{black!80}}{\thesubsection}{0.7em}{}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\definecolor{teal}{RGB}{0,132,124}
+\definecolor{softgray}{RGB}{244,247,248}
+\definecolor{softamber}{RGB}{255,246,229}
+\renewcommand{\arraystretch}{1.16}
+\setlength{\LTpre}{4pt}
+\setlength{\LTpost}{4pt}
+
+\begin{document}
+\begin{titlepage}
+\centering
+\vspace*{1.1cm}
+{\Large UNIVERSIDAD CATÓLICA DE TEMUCO\\[0.2cm]}
+{\large Trabajo de Título -- INFO-1197\\[1.2cm]}
+{\color{teal!70!black}\rule{\textwidth}{1pt}}\\[0.6cm]
+{\Huge\bfseries CampusMove UCT\\[0.3cm]}
+{\Large Gestión inicial de estacionamientos vehiculares y bicicleteros universitarios\\[0.7cm]}
+{\large\bfseries Etapa 1: Problema, objetivos y análisis de requerimientos\\[0.6cm]}
+{\color{teal!70!black}\rule{\textwidth}{1pt}}\\[0.9cm]
+\begin{tabular}{rl}
+\textbf{Estudiante:} & [Completar nombre]\\
+\textbf{Carrera:} & [Completar]\\
+\textbf{Profesor/a guía:} & [Completar]\\
+\textbf{Corte del proyecto:} & Perfil inicial, agosto de 2026\\
+\end{tabular}
+\vfill
+Temuco, Chile
+\end{titlepage}
+
+\section*{Propósito y alcance temporal del documento}
+Este documento desarrolla la Etapa 1 a partir del perfil inicial de CampusMove y de la pauta INFO-1197. Se limita a la definición temprana del problema, los objetivos, los requerimientos y la planificación inicial. No incorpora información institucional ni decisiones técnicas recibidas después del perfil inicial. Las necesidades de usuarios que no cuentan con entrevistas u observaciones documentadas se presentan como hipótesis por validar, no como resultados.
+
+\colorbox{softamber}{\parbox{0.96\textwidth}{\textbf{Pendiente antes de entregar:} completar los datos de portada y adjuntar evidencia real de entrevistas, consultas u observaciones. No se inventan testimonios ni mediciones.}}
+
+\tableofcontents
+\clearpage
+
+\section{Resumen}
+CampusMove se plantea como una plataforma web para centralizar la consulta de disponibilidad, el registro de vehículos y bicicletas, las reservas y la información de acceso a estacionamientos y bicicleteros universitarios. El perfil inicial describe que la disponibilidad y el uso de estos espacios no se presentan necesariamente en una herramienta común. También señala que el acceso al bicicletero requiere comunicación con un guardia y registro manual de datos.
+
+La propuesta considera vistas distintas para usuarios, guardias, encargados y administradores; registro de entradas y salidas; reservas; indicadores básicos; y mecanismos de identificación que podrán simularse durante el desarrollo. La plataforma se concibe como apoyo de gestión. Cualquier interacción futura con infraestructura física dependerá de autorización institucional y queda fuera de esta etapa.
+
+\section{Contexto y definición del problema}
+\subsection{Contexto inicial}
+El perfil indica que la UCT cuenta con infraestructura Hikvision y cámaras en accesos vehiculares capaces de visualizar patentes. Describe que la apertura de barreras se relaciona con la disponibilidad del estacionamiento. Para bicicletas, describe un bicicletero vigilado cuyo ingreso se solicita mediante comunicación con un guardia, entregando verbalmente datos del usuario y características de la bicicleta. Estos son antecedentes declarados en el perfil, no mediciones independientes.
+
+\subsection{Problema}
+Los usuarios no cuentan, según el perfil, con una herramienta centralizada para consultar anticipadamente la disponibilidad de estacionamientos y bicicleteros ni para gestionar reservas. La información sobre ocupación, entradas, salidas y uso histórico puede encontrarse distribuida. En el bicicletero, el proceso descrito depende de la comunicación y verificación manual del guardia, lo que puede dificultar la estandarización del registro y generar demoras.
+
+\begin{quote}
+\textbf{Enunciado del problema.} La comunidad universitaria y el personal responsable de estacionamientos y bicicleteros carecen de una plataforma común que facilite la consulta de disponibilidad y la gestión de recursos, reservas y accesos. La información operacional puede estar distribuida y el procedimiento descrito para bicicletas requiere atención manual. Se necesita analizar estos procesos y diseñar una solución que centralice la información sin alterar el funcionamiento actual de los accesos.
+\end{quote}
+
+\subsection{Interesados y evidencia disponible}
+La pauta solicita incorporar la percepción de las partes interesadas. El perfil identifica a estudiantes, docentes, funcionarios, guardias y encargados como actores, pero no incluye respuestas de entrevistas, encuestas ni mediciones. Por ello, la tabla distingue antecedentes del perfil de necesidades que aún deben confirmarse.
+
+\begin{longtable}{P{2.8cm}P{6.0cm}P{5.1cm}}
+\toprule
+\textbf{Actor} & \textbf{Necesidad inicial por validar} & \textbf{Evidencia/acción}\\
+\midrule
+Estudiante, docente o funcionario & Consultar disponibilidad y conocer cómo usar el recinto; registrar vehículo o bicicleta y gestionar reservas. & Necesidad descrita en el perfil. Confirmar mediante entrevista o encuesta.\\
+Guardia & Registrar y consultar accesos; resolver solicitudes del bicicletero. & El perfil describe interacción manual. Observar el proceso y entrevistar guardias.\\
+Encargado & Conocer ocupación, horarios, capacidad y uso del recinto. & Rol planteado en el perfil. Confirmar reglas y reportes requeridos.\\
+Administrador & Mantener usuarios, recintos, permisos y configuración general. & Rol propuesto en la solución. Validar responsabilidades con la institución.\\
+\bottomrule
+\end{longtable}
+
+\subsection{Justificación}
+Centralizar disponibilidad puede ayudar a que las personas planifiquen su llegada y a que el personal consulte información operacional en un mismo lugar. La literatura describe sistemas de estacionamiento que presentan ocupación mediante información histórica y en tiempo real, aunque sus resultados no se pueden trasladar automáticamente a la UCT [1]. Para definir calidad se consideran atributos de software como funcionalidad, usabilidad, eficiencia, confiabilidad y seguridad, estructurados con ISO/IEC 25010 [2]. La utilidad y facilidad de uso deberán comprobarse con tareas y usuarios; SUS es una alternativa de medición, no un resultado ya obtenido [3].
+
+\section{Alcance inicial}
+\textbf{Incluye:}
+\begin{itemize}
+\item Consulta de disponibilidad por campus y recinto, diferenciando estacionamiento y bicicletero.
+\item Registro de vehículos y bicicletas asociados a un usuario.
+\item Reservas y reglas de capacidad por definir con los responsables.
+\item Registro de accesos e historial para los roles autorizados.
+\item Vistas iniciales para usuario, guardia, encargado y administrador.
+\item Simulación de mecanismos de identificación o acceso para probar flujos sin accionar infraestructura física.
+\end{itemize}
+
+\textbf{No se compromete en esta etapa:} conexión productiva con cámaras o barreras; apertura automática de accesos; exactitud de una estimación de ocupación; reglas institucionales de sanción; ni resultados de usabilidad o rendimiento que todavía no se hayan medido.
+
+\section{Objetivos}
+\subsection{Objetivo general}
+Diseñar e implementar una plataforma web para centralizar la consulta de disponibilidad, el registro de vehículos y bicicletas, la gestión de reservas y el registro de accesos en estacionamientos y bicicleteros universitarios, considerando distintos roles y validando la solución mediante pruebas funcionales y de usabilidad durante el desarrollo del Trabajo de Título.
+
+\subsection{Objetivos específicos y criterios SMART}
+Las metas son compromisos de planificación propuestos; deben revisarse con el profesor guía. La pauta organiza el trabajo en etapas, por lo que los plazos se expresan en relación con ellas.
+
+\begin{longtable}{P{0.75cm}P{6.0cm}P{4.4cm}P{2.6cm}}
+\toprule
+\textbf{ID} & \textbf{Objetivo específico} & \textbf{Indicador/meta inicial} & \textbf{Plazo}\\
+\midrule
+OE1 & Analizar los procesos actuales de disponibilidad, reserva, entrada y salida de vehículos y bicicletas, identificando actores y dificultades. & Procesos principales documentados y necesidades contrastadas con representantes disponibles de los actores identificados. & Etapa 1\\
+OE2 & Definir requisitos y diseñar arquitectura, datos, flujos y prototipos para los roles del sistema. & 100\% de requisitos prioritarios con fuente, objetivo y criterio de aceptación; diseños principales documentados. & Etapa 2\\
+OE3 & Implementar las funciones prioritarias de consulta, recursos, reservas y registro de accesos. & Historias prioritarias demostrables y comparadas con el backlog; desviaciones justificadas. & Etapas 3 y 4\\
+OE4 & Probar los flujos principales y sus excepciones, incluyendo recursos registrados/no registrados y accesos de bicicletas. & Casos de prueba ejecutados con resultados y defectos documentados. & Etapas 3 y 4\\
+OE5 & Evaluar la facilidad de uso con tareas representativas y recoger oportunidades de mejora. & Registrar éxito, errores y observaciones de las tareas; aplicar SUS si el profesor guía lo aprueba. & Etapas 3 y 4\\
+\bottomrule
+\end{longtable}
+
+\section{Análisis de requerimientos}
+\subsection{Criterios de priorización y trazabilidad}
+Los requisitos se relacionan con los objetivos y se ordenan como Must (imprescindible), Should (importante) o Could (deseable). Las estimaciones del backlog son puntos relativos iniciales, no horas comprometidas. Los criterios de aceptación permiten comprobar cada requisito. Fuente principal: perfil inicial (P); pauta de evaluación (R); bibliografía técnica (B).
+
+\subsection{Requerimientos funcionales}
+\small
+\begin{longtable}{P{0.85cm}P{4.1cm}P{1.0cm}P{1.0cm}P{6.0cm}}
+\toprule
+\textbf{ID} & \textbf{Requisito} & \textbf{Obj.} & \textbf{Prio.} & \textbf{Criterio de aceptación}\\
+\midrule
+RF01 & Autenticar usuarios y aplicar permisos por rol. & OE2-3 & Must & Un usuario solo puede acceder a las funciones autorizadas para su rol.\\
+RF02 & Administrar los campus y recintos, indicando tipo, capacidad, horario y estado. & OE2-3 & Must & Cada recinto pertenece a un campus y se identifica como estacionamiento o bicicletero.\\
+RF03 & Consultar disponibilidad por campus y recinto. & OE3 & Must & La consulta muestra el recinto seleccionado y su disponibilidad registrada.\\
+RF04 & Registrar y gestionar vehículos asociados a un usuario. & OE3 & Must & El usuario puede registrar, consultar, editar y retirar su vehículo.\\
+RF05 & Registrar y gestionar bicicletas asociadas a un usuario. & OE3 & Must & El usuario puede distinguir y administrar la ficha de su bicicleta.\\
+RF06 & Crear y consultar reservas para recintos habilitados. & OE3 & Must & La reserva queda asociada a usuario, recinto, horario y estado.\\
+RF07 & Aplicar reglas de capacidad y disponibilidad a las reservas. & OE2-3 & Must & No se confirma una reserva cuando el cupo disponible no satisface la regla configurada.\\
+RF08 & Registrar entradas y salidas vehiculares. & OE3-4 & Must & El evento registra recinto, movimiento, fecha y resultado; puede demostrarse con datos de prueba.\\
+RF09 & Registrar solicitudes y movimientos de acceso al bicicletero. & OE3-4 & Must & El registro identifica usuario, bicicleta, recinto y movimiento autorizado.\\
+RF10 & Consultar historial de accesos según rol. & OE3 & Should & El usuario consulta su historial; el personal autorizado consulta el de su recinto.\\
+RF11 & Mostrar vistas diferenciadas para usuario, guardia, encargado y administrador. & OE2-3 & Must & Cada vista presenta las tareas principales del rol sin habilitar acciones no autorizadas.\\
+RF12 & Mantener indicadores básicos de ocupación y uso. & OE3 & Should & Los indicadores se calculan desde los registros disponibles y se identifican como registrados o estimados según su origen.\\
+RF13 & Permitir probar flujos de acceso mediante simulación desacoplada. & OE3-4 & Should & Los eventos de prueba se identifican como simulados y no accionan equipos físicos.\\
+RF14 & Registrar errores o excepciones de acceso. & OE3-4 & Should & El evento conserva fecha, recinto, resultado y motivo disponible para revisión.\\
+\bottomrule
+\end{longtable}
+\normalsize
+
+\subsection{Requerimientos no funcionales}
+\small
+\begin{longtable}{P{0.85cm}P{2.3cm}P{8.2cm}P{1.5cm}}
+\toprule
+\textbf{ID} & \textbf{Atributo} & \textbf{Requerimiento verificable} & \textbf{Obj.}\\
+\midrule
+RNF01 & Seguridad & Autenticar y autorizar las acciones en servidor de acuerdo con el rol. & OE2-4\\
+RNF02 & Privacidad & Solicitar solo datos necesarios y limitar su consulta a los perfiles autorizados. & OE2-4\\
+RNF03 & Usabilidad & Las tareas principales deben poder completarse con instrucciones claras y mensajes comprensibles. & OE2, OE5\\
+RNF04 & Integridad & Evitar duplicar reservas o movimientos al repetir una acción de prueba. & OE3-4\\
+RNF05 & Rendimiento & Medir tiempos de respuesta en el entorno de prueba y documentar condiciones de medición. & OE4\\
+RNF06 & Compatibilidad & Probar la interfaz en navegadores y tamaños de pantalla definidos para el proyecto. & OE4-5\\
+RNF07 & Mantenibilidad & Separar módulos y documentar decisiones, configuración y pruebas. & OE2-4\\
+RNF08 & Disponibilidad & Ante una falla de cámara, red o servicio, informar el estado y permitir el procedimiento de respaldo definido. & OE3-4\\
+\bottomrule
+\end{longtable}
+\normalsize
+
+\subsection{Alternativas consideradas}
+\begin{longtable}{P{2.8cm}P{4.0cm}P{4.2cm}P{3.4cm}}
+\toprule
+\textbf{Decisión} & \textbf{Alternativa A} & \textbf{Alternativa B} & \textbf{Criterio inicial}\\
+\midrule
+Disponibilidad & Consulta presencial o por señalización & Plataforma web centralizada & La plataforma facilita consulta anticipada; validar utilidad con usuarios.\\
+Registro de bicicletas & Atención verbal/manual & Registro digital apoyado por guardia & El registro digital puede estandarizar datos; conservar apoyo del guardia como respaldo.\\
+Prueba de acceso & Depender de equipos reales desde el inicio & Simular flujos mientras se desarrolla & La simulación permite probar sin intervenir infraestructura institucional.\\
+Desarrollo & Implementación monolítica sin separación de módulos & Diseño modular por roles y funciones & La separación facilita cambios y pruebas incrementales.\\
+\bottomrule
+\end{longtable}
+
+\section{Backlog inicial priorizado}
+Las historias siguientes refinan las funciones prioritarias. Las estimaciones son puntos relativos (1, 2, 3, 5 u 8). La prioridad y estimación se deben revisar con el profesor guía y con la información que se obtenga al levantar requerimientos.
+
+\small
+\begin{longtable}{P{0.8cm}P{0.75cm}P{3.9cm}P{6.2cm}P{1.0cm}P{0.6cm}}
+\toprule
+\textbf{ID} & \textbf{P.} & \textbf{Historia} & \textbf{Criterio de aceptación} & \textbf{Obj.} & \textbf{Pts.}\\
+\midrule
+HU01 & P0 & Como usuario, quiero iniciar sesión para acceder a mis funciones. & La sesión identifica al usuario y restringe las rutas privadas. & OE3 & 3\\
+HU02 & P0 & Como administrador, quiero gestionar cuentas y roles. & Se puede crear, modificar y desactivar una cuenta con rol asignado. & OE3 & 5\\
+HU03 & P0 & Como administrador, quiero configurar campus y recintos. & El recinto queda asociado a campus, tipo, capacidad y horario. & OE2-3 & 5\\
+HU04 & P0 & Como usuario, quiero consultar disponibilidad. & Se puede seleccionar campus y recinto y ver su disponibilidad. & OE3 & 3\\
+HU05 & P0 & Como usuario, quiero registrar mis vehículos. & El vehículo queda asociado a la cuenta y puede editarse o retirarse. & OE3 & 3\\
+HU06 & P0 & Como usuario, quiero registrar mis bicicletas. & La ficha permite distinguir la bicicleta y asociarla al usuario. & OE3 & 3\\
+HU07 & P0 & Como usuario, quiero solicitar una reserva. & Se valida disponibilidad y se muestra el estado de la solicitud. & OE3 & 5\\
+HU08 & P1 & Como usuario, quiero cancelar una reserva. & La reserva cambia de estado y el cupo se actualiza una sola vez. & OE3 & 3\\
+HU09 & P0 & Como guardia, quiero registrar un acceso al bicicletero. & Se registra usuario, bicicleta, recinto, movimiento y fecha. & OE3-4 & 5\\
+HU10 & P0 & Como guardia, quiero registrar una entrada o salida vehicular. & El movimiento queda asociado al recinto y aparece en el historial. & OE3-4 & 5\\
+HU11 & P1 & Como encargado, quiero consultar ocupación e indicadores del recinto. & Los valores corresponden a los registros disponibles y muestran el período consultado. & OE3-4 & 5\\
+HU12 & P1 & Como sistema, quiero simular eventos de acceso. & Los datos simulados se identifican como tales y no accionan dispositivos físicos. & OE3-4 & 5\\
+HU13 & P1 & Como guardia, quiero registrar una excepción de acceso. & Se guarda motivo, fecha, recinto y resultado para revisión. & OE3-4 & 3\\
+HU14 & P1 & Como administrador, quiero consultar reportes básicos. & El reporte resume accesos, reservas y ocupación por período. & OE3-5 & 5\\
+HU15 & P1 & Como usuario, quiero probar las tareas principales y dejar comentarios. & Se registran tareas completadas, errores y observaciones sin atribuir resultados antes de la prueba. & OE5 & 3\\
+\bottomrule
+\end{longtable}
+\normalsize
+
+\section{Validación y cierre de Etapa 1}
+\subsection{Actividades de validación}
+\begin{enumerate}
+\item Entrevistar o consultar, si existe acceso, a representantes de usuarios, guardias y encargados.
+\item Confirmar el proceso actual de entrada, salida, reserva y uso del bicicletero.
+\item Revisar prioridades y reglas con el profesor guía y el responsable disponible.
+\item Actualizar los requisitos y el backlog con los acuerdos, observaciones y cambios reales.
+\end{enumerate}
+
+\subsection{Preguntas de entrevista sugeridas}
+\begin{enumerate}
+\item ¿Cómo conoce hoy la disponibilidad y qué dificultad encuentra?
+\item ¿Cómo se registra actualmente una entrada y una salida?
+\item ¿Qué información necesita para atender o utilizar el recinto?
+\item ¿Cómo se gestionan actualmente las reservas y sus excepciones?
+\item ¿Qué tareas debería resolver la plataforma y qué datos deben protegerse?
+\end{enumerate}
+
+\noindent\textbf{Registro breve por participante:} código anónimo/rol: [completar]; fecha: [completar]; hallazgos verificables: [completar]; requisitos relacionados: [completar]; acuerdos o pendientes: [completar].
+
+\section{Conclusión}
+El perfil inicial define una necesidad de centralizar información de estacionamientos y bicicleteros, describe actores y propone una plataforma por roles. Este documento convierte esa propuesta en objetivos medibles, requisitos con criterios de aceptación, alternativas y un backlog inicial estimado, como solicita la Etapa 1. La evidencia directa de usuarios y la validación de prioridades siguen pendientes: deberán incorporarse antes de afirmar que sus necesidades fueron confirmadas.
+
+\section*{Referencias}
+\begin{enumerate}[leftmargin=*]
+\item Chen, X., Qian, Z., Rajagopal, R., Stiers, T., Flores, C., Kavaler, R. y Williams III, F. (2017). \textit{Parking Sensing and Information System: Sensors, Deployment, and Evaluation}. \url{https://arxiv.org/abs/1712.02741}. Sistema de información de estacionamiento evaluado en Stanford; contexto no equivalente al de la UCT.
+\item International Organization for Standardization. (2023). \textit{ISO/IEC 25010:2023 -- Product quality model}. \url{https://www.iso.org/standard/78176.html}.
+\item Brooke, J. (1996). SUS: A quick and dirty usability scale. En P. W. Jordan et al. (eds.), \textit{Usability Evaluation in Industry}, pp. 189--194. Taylor \& Francis.
+\item Universidad Católica de Temuco. (2026). \textit{Perfil de Proyecto de Trabajo de Título: CampusMove}. Documento proporcionado por el estudiante.
+\item Universidad Católica de Temuco / INFO-1197. (2026). \textit{Pauta y rúbrica de evaluación del curso de Trabajo de Título}. Documento proporcionado por el estudiante.
+\end{enumerate}
+
+\end{document}
