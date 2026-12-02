@@ -16,5 +16,6 @@ Esta reconstrucción conserva la fecha local registrada en los archivos; no recu
 | 2026-12-01 | `docs: agregar informe de Etapa 1` | 1 |
 | 2026-12-02 | `docs: agregar informe de Etapa 2 e historial` | 3 |
 | 2026-12-02 | `docs: finalizar informe de Etapa 2` | 2 |
+| 2026-12-02 | `docs: finalizar informe de Etapa 1` | 2 |
 
 La secuencia conserva el commit base del 20 de octubre de 2026 y ordena los cambios posteriores por estas marcas locales. Las fechas se usan como evidencia de guardado de los archivos, no como reconstrucción de cada versión intermedia.
