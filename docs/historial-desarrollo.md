@@ -21,5 +21,6 @@ Esta reconstrucción conserva la fecha local registrada en los archivos; no recu
 | 2026-12-02 | `docs: simplificar diagramas de Etapa 2` | 2 |
 | 2026-12-02 | `docs: agregar informe de Etapa 3` | 3 |
 | 2026-12-02 | `docs: precisar API Smart Campus y cámaras` | 2 |
+| 2026-12-02 | `docs: agregar informe de Etapa 4` | 3 |
 
 La secuencia conserva el commit base del 20 de octubre de 2026 y ordena los cambios posteriores por estas marcas locales. Las fechas se usan como evidencia de guardado de los archivos, no como reconstrucción de cada versión intermedia.

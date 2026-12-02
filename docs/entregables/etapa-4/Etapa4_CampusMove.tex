@@ -1,0 +1,164 @@
+\documentclass[10pt,letterpaper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-nodecimaldot]{babel}
+\usepackage{lmodern,geometry,microtype,setspace}
+\geometry{margin=2.2cm}
+\setstretch{1.12}
+\usepackage{booktabs,tabularx,longtable,array}
+\usepackage[table]{xcolor}
+\usepackage{enumitem}
+\setlist{nosep,leftmargin=*}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=teal!60!black,citecolor=teal!60!black,urlcolor=blue!60!black}
+\usepackage{fancyhdr}
+\pagestyle{fancy}\fancyhf{}
+\lhead{CampusMove UCT}\rhead{Etapa 4: Evaluación y cierre}\cfoot{\thepage}
+\setlength{\headheight}{13pt}
+\usepackage{titlesec}
+\titleformat{\section}{\large\bfseries\color{teal!65!black}}{\thesection}{0.7em}{}
+\titleformat{\subsection}{\normalsize\bfseries\color{black!80}}{\thesubsection}{0.7em}{}
+\definecolor{teal}{RGB}{0,132,124}
+\definecolor{pale}{RGB}{235,247,245}
+\definecolor{amber}{RGB}{255,246,229}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\renewcommand{\arraystretch}{1.13}
+
+\begin{document}
+\begin{titlepage}
+\centering\vspace*{1.1cm}
+{\Large UNIVERSIDAD CATÓLICA DE TEMUCO\\[0.2cm]}
+{\large Trabajo de Título -- INFO-1197\\[1.1cm]}
+{\color{teal}\rule{\textwidth}{1pt}}\\[0.6cm]
+{\Huge\bfseries CampusMove UCT\\[0.35cm]}
+{\Large Plataforma para estacionamientos y bicicleteros universitarios\\[0.75cm]}
+{\large\bfseries Etapa 4: Evaluación final, resultados y cierre\\[0.6cm]}
+{\color{teal}\rule{\textwidth}{1pt}}\\[0.9cm]
+\begin{tabular}{rl}
+\textbf{Estudiante:} & Simon Cifuentes\\
+\textbf{Carrera:} & Ingeniería Civil en Informática\\
+\textbf{Profesor guía:} & Oriel Herrera\\
+\textbf{Curso:} & Trabajo de Título -- INFO-1197\\
+\end{tabular}
+\vfill Temuco, Chile\\2026
+\end{titlepage}
+
+\section*{Presentación y alcance}
+Este informe cierra el ciclo de desarrollo documentado de CampusMove. Integra los resultados de implementación y pruebas automatizadas, analiza el cumplimiento de los objetivos definidos y establece los límites de la solución en su estado actual. Se distingue entre funciones implementadas, verificaciones efectuadas y dependencias institucionales. No se presentan como resultados las pruebas de carga, la evaluación formal con usuarios ni la operación de cámaras y barreras físicas, porque no constan como ejecutadas en la evidencia disponible.
+
+\tableofcontents\clearpage
+
+\section{Resumen ejecutivo}
+CampusMove centraliza la consulta de estacionamientos y bicicleteros, el registro de vehículos y bicicletas, las reservas y los movimientos de acceso en una aplicación web con perfiles USER, GUARD, MANAGER y ADMIN. La solución combina una interfaz web, una API FastAPI y persistencia PostgreSQL. El acceso se registra en etapas diferenciadas: lectura, decisión, confirmación del paso y actualización de sesión/ocupación.
+
+La verificación documentada informa 86 pruebas de backend aprobadas, 21 de frontend aprobadas y 8 recorridos E2E aprobados en una base de datos de prueba aislada. Estos resultados respaldan los flujos automatizados y los controles de acceso examinados; no equivalen a una certificación de producción.
+
+La API Smart Campus de lectura entregada por la UCT es la vía de integración institucional disponible en la aplicación. La consulta es manual y de solo lectura, separada de la simulación. CampusMove no se conecta directamente a las cámaras ANPR ni acciona barreras. El panel de guardia permite registrar incidencias que notifican a administración y encargados; enviar avisos manuales dirigidos a un usuario desde el guardia es una mejora prioritaria identificada, pero no está implementada en esta versión.
+
+\section{Objetivo de la evaluación}
+Evaluar el resultado de la implementación de CampusMove frente a los objetivos de análisis, diseño, desarrollo y verificación establecidos en las etapas anteriores; resumir la evidencia disponible, reconocer los límites de la evaluación y priorizar mejoras para una puesta en marcha institucional responsable.
+
+\section{Producto evaluado}
+La versión revisada comprende módulos de acceso y perfiles, campus y recintos, disponibilidad, vehículos y bicicletas, reservas, paneles de guardia y encargado, administración, notificaciones, reportes, simulador y consultas Smart Campus. El detalle funcional y arquitectónico se desarrolla en las etapas anteriores y en la documentación técnica del repositorio [1--4].
+
+\subsection{Integración disponible y límite respecto de cámaras}
+La UCT proporcionó una API de lectura que entrega observaciones institucionales de estacionamientos. CampusMove incluye un cliente para consultar manualmente los endpoints \texttt{/puntos} y \texttt{/estacionamientos} mediante HTTPS y una clave personal Bearer. El intervalo de consulta admite hasta siete días. La respuesta puede contener patentes completas, fecha y hora, punto, cámara, sentido y atributos del vehículo; no incluye fotografía ni datos del propietario. La aplicación conserva esta fuente separada de los eventos simulados.
+
+La consulta de la API no es un video ni un flujo continuo de una cámara. Los sentidos acercándose, alejándose y desconocido describen el movimiento respecto de cada cámara. La interpretación operativa de entrada o salida depende del punto físico al cual se asigna la cámara y de su sentido configurado; no se deduce únicamente del orden temporal de lecturas. Una lectura no demuestra por sí sola el cruce ni debe abrir una barrera o actualizar automáticamente una sesión.
+
+No existe conexión directa implementada con cámaras ANPR/HikCentral ni control físico de barreras. Si la institución autoriza esa integración en el futuro, deberá incorporarse mediante el adaptador desacoplado previsto, con documentación del dispositivo, credenciales apropiadas, mapeo de cámaras y puntos, control de duplicados, evaluación de privacidad y pruebas supervisadas. La lectura de QR con la cámara local del navegador es una función distinta y no integra las cámaras vehiculares.
+
+\section{Método y ambiente de verificación}
+La evidencia considerada proviene de los registros de pruebas del proyecto y de sus guías reproducibles. Los escenarios backend incluyen pruebas de API y reglas de dominio; las verificaciones PostgreSQL opt-in usan una base/esquema de prueba aislado. Las pruebas frontend cubren componentes y flujos de interfaz. Los recorridos E2E se ejecutan contra un entorno desechable, con actores sintéticos y modo MOCK. Las pruebas de contrato de integraciones usan un transporte HTTP simulado, sin llamar a servicios institucionales [2, 3].
+
+\begin{longtable}{P{2.5cm}P{6.0cm}P{5.2cm}}
+\toprule
+\textbf{Nivel} & \textbf{Alcance documentado} & \textbf{Resultado registrado}\\
+\midrule
+Backend & Autenticación y roles; recintos; recursos; reservas; accesos; QR; notificaciones; SSE; simulador; conciliación e integración simulada. & 86 pruebas aprobadas, incluidas las pruebas PostgreSQL opt-in descritas en la guía vigente.\\
+Frontend & Componentes, cliente API, paneles por rol, reservas, QR y simulación. & 21 pruebas aprobadas; TypeScript, ESLint y build de producción aprobados.\\
+Extremo a extremo & Sesiones por rol; altas de recursos; reservas; autorizaciones y pasos confirmados; QR manual; SSE; avisos; reportes; simulación y conciliación. & 8 recorridos aprobados en PostgreSQL aislado y desechable.\\
+Contrato Smart Campus/HikCentral & Respuestas y transporte mediante mocks; normalización y reglas locales. & No certifica conectividad institucional ni lectura desde cámaras físicas.\\
+\bottomrule
+\end{longtable}
+
+Los conteos corresponden a ejecuciones registradas en la guía y la matriz de verificación [2, 3]. No se modificaron ni volvieron a ejecutar las suites para elaborar este informe. Por tanto, se reportan como evidencia documentada del proyecto, no como una nueva corrida realizada durante esta etapa.
+
+\section{Análisis de resultados}
+\subsection{Cumplimiento de objetivos}
+\begin{tabularx}{\textwidth}{P{1.25cm}Y Y}
+\toprule
+\textbf{Objetivo} & \textbf{Resultado observado} & \textbf{Evaluación}\\
+\midrule
+OE1: analizar los procesos y actores & Las etapas iniciales definieron el problema, actores, requisitos y alcance desde el perfil del proyecto. & Cumplido como análisis documental; no se atribuyen entrevistas o mediciones de usuarios no registradas.\\
+OE2: diseñar arquitectura y flujos por rol & Se documentaron arquitectura lógica, permisos, modelo de información, flujos y prototipos por perfil. & Cumplido en los artefactos de diseño de Etapa 2.\\
+OE3: implementar consulta, recursos, reservas y accesos & Se implementaron API, interfaz por roles, persistencia, administración, activos, reservas, eventos, sesiones, notificaciones y reportes. & Implementado; los flujos automatizados prioritarios están cubiertos por pruebas documentadas.\\
+OE4: probar flujos y excepciones & Se registran pruebas backend/frontend, PostgreSQL aislado y E2E. & Verificado en entornos de prueba; no equivale a certificación operativa de la UCT.\\
+OE5: evaluar facilidad de uso & La interfaz y los flujos por rol están disponibles y los recorridos E2E cubren tareas. & No existe un estudio formal con participantes ni una puntuación SUS reportada.\\
+\bottomrule
+\end{tabularx}
+
+\subsection{Resultado funcional}
+La separación entre autorización y confirmación evita que una decisión favorable se contabilice automáticamente como paso. Las sesiones activas sustentan la ocupación registrada. Los escenarios de simulación prueban movimientos sin intervenir infraestructura. La reserva valida capacidad y período; las pruebas concurrentes documentadas verifican que la reserva no exceda el cupo. Los roles y asignaciones limitan las operaciones y la consulta de información al alcance autorizado.
+
+El cálculo de ocupación se interpreta como registrado o estimado de acuerdo con las observaciones disponibles. En recintos donde las salidas no se observan, no se inventa una lectura ni se cierra una sesión para hacer coincidir el conteo con el mundo simulado. Los informes históricos comienzan con los eventos y snapshots persistidos; no reconstruyen retrospectivamente actividad anterior.
+
+\section{Notificaciones y comunicación de guardia}
+\subsection{Funciones disponibles}
+CampusMove cuenta con un centro de notificaciones para el usuario y avisos automáticos asociados a reservas y ciertos eventos operativos. El guardia puede registrar una incidencia en un recinto asignado; actualmente esa incidencia genera notificaciones para administración y encargados con permiso de revisión. Las notificaciones persistidas pueden llegar a la interfaz mediante el flujo SSE, sujeto al alcance del rol. Estas funciones no equivalen a un canal de despacho de emergencias.
+
+\subsection{Aviso dirigido desde el guardia: necesidad identificada}
+Se incorpora como requisito prioritario que un guardia pueda enviar un aviso a una persona usuaria cuando exista una situación que requiera su atención, por ejemplo que su vehículo permanezca en el recinto ante un cierre, que deba retirar una bicicleta, una incidencia relacionada con su recurso o una advertencia operativa. El código revisado no ofrece todavía una acción de guardia para seleccionar al destinatario y enviarle un mensaje; por ello, esta capacidad se considera una mejora pendiente y no una función ya disponible.
+
+El flujo propuesto es:
+\begin{enumerate}
+\item El guardia selecciona un recinto asignado y vincula el aviso a una sesión, reserva o recurso visible para su operación.
+\item El sistema resuelve al destinatario desde esa relación y muestra una confirmación antes del envío. No se ofrece un directorio global de estudiantes al guardia.
+\item El guardia elige una categoría (aviso, advertencia o emergencia), utiliza un mensaje breve o redacta el texto permitido y revisa los datos que se compartirán.
+\item CampusMove registra autor, destinatario, recinto, fecha, categoría, mensaje y referencia operativa; el destinatario recibe una notificación persistente en su cuenta y el evento se publica en vivo.
+\item La interfaz del usuario indica si el aviso fue enviado y permite marcarlo como leído. El guardia puede consultar el resultado sin acceder a otros datos personales.
+\end{enumerate}
+
+Para evitar abusos o confusiones, el futuro módulo debe restringirse por asignación de recinto, limitar categorías y datos personales, evitar duplicados, conservar trazabilidad y aplicar una política de retención. Los mensajes críticos deberían utilizar textos institucionales aprobados. Una notificación en la aplicación no reemplaza los canales telefónicos, radiales o institucionales definidos para emergencias y no garantiza que el usuario la vea inmediatamente.
+
+\section{Calidad, seguridad y privacidad}
+La solución aplica autorización del lado del servidor, separación de roles y recintos, sesiones con cookies HttpOnly, contraseñas con Argon2id, credenciales QR almacenadas mediante hash y filtrado de eventos en vivo. La consulta de patentes completas de la API se mantiene bajo clave personal y el acuerdo de confidencialidad de la UCT; el acceso a esa información debe limitarse al propósito operativo autorizado. El informe no incluye claves ni datos de cuentas reales.
+
+La evaluación no incluyó revisión externa de seguridad, prueba de penetración, prueba de carga para 2\,000 usuarios simultáneos, prueba de restauración de respaldos ni medición de usabilidad con participantes. La aplicación tiene un límite temporal de intentos de inicio de sesión, pero la documentación identifica que falta un limitador global distribuido para despliegues con varias instancias. Los resultados de pruebas funcionales no sustituyen estas evaluaciones.
+
+\section{Viabilidad de despliegue}
+La aplicación puede ejecutarse en un entorno local o de demostración con Docker Compose, PostgreSQL y el modo MOCK. Para operar como servicio institucional se requiere un entorno administrado con TLS, secretos protegidos, dominio institucional, monitoreo, estrategia de respaldo y restauración, política de retención y límites de solicitudes. La clave personal de la API no debe exponerse al navegador ni incorporarse al repositorio.
+
+La puesta en marcha institucional también requiere acordar quién administra recintos y asignaciones, validar las ubicaciones y sentidos de cámaras, definir la respuesta ante salidas no observadas y establecer el procedimiento de emergencia. La conexión directa con cámaras y barreras requiere un proyecto técnico separado y autorización explícita de la UCT.
+
+\section{Mejoras priorizadas}
+\begin{longtable}{P{0.8cm}P{4.3cm}P{6.0cm}P{2.0cm}}
+\toprule
+\textbf{Prioridad} & \textbf{Mejora} & \textbf{Resultado esperado} & \textbf{Estado}\\
+\midrule
+1 & Envío de avisos del guardia a usuarios & Notificar al usuario asociado a una sesión, reserva o recurso del recinto, dejando lectura, auditoría y protección contra destinatarios incorrectos. & No implementado\\
+2 & Evaluación de usabilidad & Medir tareas principales con usuarios representativos, registrar errores y aplicar una escala aprobada por el curso. & No ejecutada\\
+3 & Prueba de carga y operación & Medir latencia, concurrencia y estabilidad en infraestructura dimensionada para el uso previsto. & No ejecutada\\
+4 & Recuperación y continuidad & Ejecutar una restauración controlada y comprobar tiempos, integridad y procedimiento de recuperación. & Procedimiento documentado; prueba no ejecutada\\
+5 & Integración directa con cámaras & Evaluar transmisión de eventos ANPR o dispositivo, sin mezclarla con la API de lectura existente ni con datos MOCK. & Futura; requiere autorización\\
+6 & Preparación productiva & Completar controles de borde, monitoreo, certificados, secretos y política institucional de privacidad. & Requiere configuración institucional\\
+\bottomrule
+\end{longtable}
+
+\section{Conclusiones}
+CampusMove alcanza una implementación demostrable de los flujos prioritarios de gestión de estacionamientos y bicicleteros, respaldada por pruebas automatizadas registradas en el proyecto. La evidencia confirma el comportamiento en entornos controlados, pero no certifica rendimiento a gran escala, usabilidad institucional ni interacción física con cámaras y barreras.
+
+La integración institucional actualmente disponible es la consulta manual de solo lectura a la API Smart Campus entregada por la UCT. No existe conexión directa a cámaras vehiculares; si se autoriza en el futuro, deberá construirse y verificarse como una ampliación separada. También se identifica como mejora prioritaria permitir que el guardia envíe avisos dirigidos a los usuarios por emergencias y situaciones operativas. En esta versión, las incidencias del guardia notifican a administración y encargados, pero el envío manual al usuario aún no está implementado. Esta distinción deja definido el alcance real del producto y orienta su evolución sin atribuirle funciones inexistentes.
+
+\section*{Referencias}
+\begin{enumerate}[leftmargin=*]
+\item Cifuentes, S. (2026). \textit{Etapa 1: Definición del problema, objetivos y análisis de requerimientos}. CampusMove UCT.
+\item Cifuentes, S. (2026). \textit{Matriz final de requisitos y verificación}, \texttt{docs/requirements-status.md}.
+\item Cifuentes, S. (2026). \textit{Instalación y guía de pruebas}, \texttt{docs/testing-guide.md}.
+\item Cifuentes, S. (2026). \textit{Etapa 3: Implementación y validación funcional}. CampusMove UCT.
+\item Cifuentes, S. (2026). \textit{Bicicleteros, QR, avisos y actualización operativa}, \texttt{docs/bicycle-qr-notifications-realtime.md}.
+\item Cifuentes, S. (2026). \textit{Integración Smart Campus UCT}, \texttt{docs/smartcampus-integration.md}.
+\item Universidad Católica de Temuco / INFO-1197. (2026). \textit{Pauta y rúbrica de evaluación del curso de Trabajo de Título}, versión de 17 de agosto de 2026.
+\end{enumerate}
+\end{document}
