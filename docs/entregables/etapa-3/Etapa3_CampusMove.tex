@@ -1,0 +1,169 @@
+\documentclass[10pt,letterpaper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-nodecimaldot]{babel}
+\usepackage{lmodern,geometry,microtype,setspace}
+\geometry{margin=2.2cm}
+\setstretch{1.12}
+\usepackage{booktabs,tabularx,longtable,array}
+\usepackage[table]{xcolor}
+\usepackage{enumitem}
+\setlist{nosep,leftmargin=*}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=teal!60!black,citecolor=teal!60!black,urlcolor=blue!60!black}
+\usepackage{fancyhdr}
+\pagestyle{fancy}\fancyhf{}
+\lhead{CampusMove UCT}\rhead{Etapa 3: Implementación}\cfoot{\thepage}
+\setlength{\headheight}{13pt}
+\usepackage{titlesec}
+\titleformat{\section}{\large\bfseries\color{teal!65!black}}{\thesection}{0.7em}{}
+\titleformat{\subsection}{\normalsize\bfseries\color{black!80}}{\thesubsection}{0.7em}{}
+\definecolor{teal}{RGB}{0,132,124}
+\definecolor{pale}{RGB}{235,247,245}
+\definecolor{ink}{RGB}{34,55,71}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\renewcommand{\arraystretch}{1.13}
+
+\begin{document}
+\begin{titlepage}
+\centering\vspace*{1.1cm}
+{\Large UNIVERSIDAD CATÓLICA DE TEMUCO\\[0.2cm]}
+{\large Trabajo de Título -- INFO-1197\\[1.1cm]}
+{\color{teal}\rule{\textwidth}{1pt}}\\[0.6cm]
+{\Huge\bfseries CampusMove UCT\\[0.35cm]}
+{\Large Plataforma para estacionamientos y bicicleteros universitarios\\[0.75cm]}
+{\large\bfseries Etapa 3: Implementación y validación funcional\\[0.6cm]}
+{\color{teal}\rule{\textwidth}{1pt}}\\[0.9cm]
+\begin{tabular}{rl}
+\textbf{Estudiante:} & Simon Cifuentes\\
+\textbf{Carrera:} & Ingeniería Civil en Informática\\
+\textbf{Profesor guía:} & Oriel Herrera\\
+\textbf{Curso:} & Trabajo de Título -- INFO-1197\\
+\end{tabular}
+\vfill Temuco, Chile\\2026
+\end{titlepage}
+
+\section*{Presentación y alcance}
+Este informe documenta la implementación de CampusMove y la verificación funcional registrada para la Etapa 3. Continúa el problema y los requisitos de la Etapa 1, y la arquitectura y los flujos de la Etapa 2. Se describen las funciones implementadas, las decisiones de construcción, las pruebas disponibles y las limitaciones que condicionan su uso institucional. Las cifras de pruebas citadas corresponden a ejecuciones documentadas en las guías y registros del proyecto; no se presentan como una evaluación de usuarios ni como certificación de producción.
+
+\tableofcontents\clearpage
+
+\section{Resumen}
+CampusMove es una aplicación web de apoyo a la gestión de estacionamientos y bicicleteros universitarios. La implementación incluye una API, una interfaz por roles y persistencia relacional. Permite administrar recintos y recursos, consultar disponibilidad, gestionar reservas, registrar movimientos de acceso y revisar eventos. Los perfiles USER, GUARD, MANAGER y ADMIN tienen vistas y permisos diferenciados.
+
+Los movimientos se separan en lectura, decisión de autorización, confirmación de paso y actualización de sesión/ocupación. Esta separación evita que una lectura de patente o un evento simulado se interprete automáticamente como un paso físico. La aplicación dispone de un simulador MOCK persistente para demostrar recorridos sin enviar órdenes a cámaras o barreras. La verificación documentada incluye pruebas de backend, frontend y recorridos E2E; las integraciones físicas institucionales no forman parte de los resultados.
+
+\section{Objetivo de la etapa}
+Implementar las funciones prioritarias de CampusMove conforme al diseño, y verificar los flujos de consulta, recursos, reservas y accesos mediante pruebas reproducibles, manteniendo separados los datos simulados de las operaciones institucionales.
+
+\section{Tecnologías y arquitectura implementada}
+El sistema se organiza en cliente web, API, servicios de dominio y base de datos. La interfaz consume la API a través de rutas del servidor; las reglas de autorización y negocio se aplican en el backend. La persistencia conserva entidades operativas, reservas, eventos, sesiones y auditoría. Los adaptadores desacoplan el dominio de las fuentes de eventos.
+
+\begin{center}
+\begin{tikzpicture}[
+  node distance=0.65cm,
+  layer/.style={draw=teal!70!black,rounded corners=3pt,fill=pale,align=center,text width=7.0cm,minimum height=0.72cm,font=\small},
+  side/.style={draw=teal!60!black,rounded corners=3pt,fill=white,align=center,text width=3.2cm,minimum height=0.7cm,font=\footnotesize},
+  link/.style={-Latex,thick,draw=ink}]
+\node[layer] (ui) {Frontend web: Next.js, React y TypeScript\\vistas para usuario, guardia, encargado y administrador};
+\node[layer,below=of ui] (api) {Backend: FastAPI y API REST versionada\\autenticación, permisos, validación y reglas de negocio};
+\node[layer,below=of api] (db) {Persistencia: PostgreSQL y SQLAlchemy\\migraciones incrementales con Alembic};
+\node[side,below left=0.8cm and 0.35cm of db] (mock) {Adaptadores MOCK\\simulación local};
+\node[side,right=0.55cm of mock] (events) {Eventos reales\\solo bajo configuración y autorización};
+\draw[link] (ui)--(api);
+\draw[link] (api)--(db);
+\draw[link] (mock.north) -- ++(0,0.35) -| (api.south);
+\draw[link] (events.north) -- ++(0,0.35) -| (api.south);
+\end{tikzpicture}
+\end{center}
+
+La interfaz utiliza Next.js 16, React 19 y TypeScript. El backend utiliza FastAPI, SQLAlchemy y Pydantic; PostgreSQL almacena los datos y Alembic gestiona cambios de esquema. Docker Compose facilita el inicio coordinado de los servicios. Las versiones declaradas se encuentran fijadas o acotadas en los manifiestos del proyecto [1].
+
+\section{Funciones implementadas}
+\subsection{Cuentas, roles y recintos}
+El sistema contempla cuatro roles: USER, GUARD, MANAGER y ADMIN. Las rutas privadas se protegen en el servidor y el alcance operativo de guardias y encargados se restringe a los recintos asignados y a sus permisos. La administración permite gestionar usuarios, campus, recintos, capacidad, horarios, políticas y asignaciones. Los datos de perfil estudiantil, incluido RUT y carrera, se reservan a las vistas administrativas autorizadas.
+
+\subsection{Vehículos, bicicletas y reservas}
+Cada usuario puede asociar vehículos y bicicletas a su cuenta y administrar sus fichas. Los recursos se validan según tipo de recinto y propietario. Las reservas conservan usuario, recinto, recurso, período y estado. El backend controla la capacidad y los solapamientos; cancelar modifica el estado y libera el cupo una sola vez. Los parámetros de reserva se mantienen configurables, sin suponer que una política de demostración sea una regla institucional.
+
+\subsection{Registro de acceso y ocupación}
+El evento de acceso conserva operación, fecha, recinto, punto, decisión y motivo disponible. Una autorización no equivale a un paso: el operador confirma el movimiento y solo entonces se actualizan la sesión y la ocupación registrada. Las salidas que no pueden asociarse a una sesión activa se envían a revisión/conciliación en lugar de descontar automáticamente el conteo. El historial se consulta según rol y alcance.
+
+\subsection{Operación de guardia y bicicletero}
+El guardia consulta el recinto asignado, revisa ocupación y eventos, registra incidencias y atiende accesos autorizados. En el bicicletero, un QR temporal puede leerse con la cámara del navegador o ingresarse manualmente. El servidor valida credencial, bicicleta, usuario, recinto y sesión activa. Sin sesión se propone entrada; con sesión se propone retiro. La confirmación del guardia registra el paso. La alternativa manual sigue disponible cuando la cámara o el permiso del navegador no están disponibles.
+
+\subsection{Notificaciones, reportes y actualización en vivo}
+El sistema persiste notificaciones operativas y evita duplicados en los flujos automatizados documentados. Los eventos en vivo se distribuyen mediante Server-Sent Events (SSE), con filtrado por permisos y reconexión por cursor. Los reportes se calculan desde los eventos y snapshots disponibles, por lo que no reconstruyen historia anterior a la puesta en marcha ni sustituyen mediciones físicas.
+
+\subsection{Simulación e integraciones}
+El simulador autónomo crea ejecuciones persistentes de demostración con vehículos, bicicletas y eventos MOCK. Las entradas y salidas reutilizan las reglas de autorización y sesión, y los identificadores idempotentes previenen duplicados. Una salida sin observación mapeada no se inventa para cerrar una sesión. La interfaz muestra estados simulados y diferencia el mundo virtual de las observaciones.
+
+Las consultas Smart Campus de solo lectura están preparadas como una fuente separada y seleccionable. Su modo MOCK no realiza llamadas a la institución. El uso de una clave institucional, la validación de mapeos y una consulta real requieren autorización y se ejecutan fuera de la verificación simulada aquí descrita. HikCentral no tiene autenticación productiva configurada en el proyecto; no se enviaron órdenes a equipos físicos ni se abrió una barrera.
+
+\section{Persistencia y modelo de datos}
+El esquema relacional representa campus, recintos, usuarios, asignaciones, vehículos, bicicletas, reservas, eventos de acceso, sesiones, notificaciones y ejecuciones simuladas. Las relaciones y restricciones se aplican mediante claves y validaciones en la capa de dominio. Las migraciones incorporan cambios incrementales para no depender de borrar la base de datos al actualizar la aplicación.
+
+Los eventos históricos se conservan independientemente de la ficha actual del recurso. Una sesión activa representa presencia registrada después de confirmar un paso. Los visitantes pueden generar eventos sin una cuenta institucional, conservando la ausencia de usuario asociado. Los cambios administrativos sensibles quedan auditados.
+
+\section{Seguridad y privacidad}
+La implementación utiliza contraseñas con Argon2id, cookies de sesión HttpOnly y tokens breves revocables. La autorización se valida en el backend por rol, propiedad del recurso, recinto asignado y permiso específico. Las credenciales QR se almacenan mediante hash y pueden revocarse. Los eventos SSE se filtran por el alcance del actor y las consultas de información personal se restringen a roles autorizados.
+
+La aplicación limita intentos repetidos de inicio de sesión por identidad. No incluye aún un limitador global distribuido para despliegue con múltiples instancias. La conservación, eliminación y auditoría de consultas de datos sensibles dependen de políticas institucionales que no están implementadas como una política UCT definitiva. El informe no publica credenciales ni datos reales de cuentas.
+
+\section{Estrategia y resultados de verificación}
+La verificación combina pruebas unitarias y de API, pruebas de componentes/interfaz, chequeos estáticos y recorridos E2E. Para las pruebas de concurrencia e integridad se emplea PostgreSQL de prueba aislado; las pruebas de frontend verifican los componentes y flujos sin acceder a cámaras físicas.
+
+\begin{longtable}{P{3.0cm}P{5.9cm}P{5.0cm}}
+\toprule
+\textbf{Nivel} & \textbf{Cobertura documentada} & \textbf{Resultado registrado}\\
+\midrule
+Backend & Autenticación, roles, recursos, reservas, recintos, acceso, QR, notificaciones, simulador e integraciones MOCK. & 86 pruebas aprobadas en la validación documentada; pruebas PostgreSQL opt-in incluidas en esa ejecución.\\
+Frontend & Componentes y flujos principales, API cliente, vistas por actor y simulación. & 21 pruebas aprobadas; TypeScript, ESLint y build de producción aprobados.\\
+End-to-end & Inicio de sesión por rol, recursos, reservas, accesos confirmados, QR manual, SSE, notificaciones, reportes, simulación y conciliación. & 8 recorridos E2E aprobados contra una base PostgreSQL aislada y desechable.\\
+Contrato externo & Contratos de consulta mediante transporte HTTP simulado y catálogo API documentado. & Las pruebas no generaron llamadas a servicios institucionales.\\
+\bottomrule
+\end{longtable}
+
+Los resultados anteriores se transcriben de los registros del proyecto [2, 3]. Verifican comportamiento de software en entornos de prueba; no acreditan pruebas con cámaras instaladas, barreras físicas, carga de 2\,000 usuarios simultáneos ni evaluación de usabilidad con participantes. La matriz de requisitos distingue lo implementado de lo probado y de las dependencias externas [2].
+
+\subsection{Trazabilidad de objetivos}
+\begin{tabularx}{\textwidth}{P{1.2cm}Y Y}
+\toprule
+\textbf{Objetivo} & \textbf{Evidencia de implementación} & \textbf{Estado según evidencia disponible}\\
+\midrule
+OE2: diseñar arquitectura y flujos por rol & Capas web/API/dominio/persistencia, modelo relacional, permisos y prototipos documentados. & Cubierto en el informe de Etapa 2 y reflejado en la estructura del sistema.\\
+OE3: implementar consulta, recursos, reservas y accesos & Módulos operativos y persistencia para usuarios, recintos, activos, reservas, eventos y sesiones. & Implementado; flujos prioritarios aparecen en pruebas automatizadas.\\
+OE4: probar flujos y excepciones & Pruebas backend, frontend, PostgreSQL aislado y E2E documentadas. & Verificado en entornos de prueba; no equivale a operación institucional.\\
+OE5: evaluar facilidad de uso & Se dispone de pantallas por rol y recorridos de prueba. & No se atribuyen resultados SUS ni evaluaciones con participantes en esta etapa.\\
+\bottomrule
+\end{tabularx}
+
+\section{Ejecución de demostración}
+La aplicación se levanta localmente con Docker Compose, usando una base PostgreSQL y el modo de integración MOCK. Luego se aplican las migraciones, se crea la cuenta administrativa inicial y se accede a la interfaz web. El manual del proyecto detalla la configuración y los comandos reproducibles [1, 4]. La demostración puede recorrer consulta de recintos, registro de recursos, reservas, operación del guardia, confirmación de acceso, notificaciones y paneles por rol. La simulación se identifica como ficticia y no debe interpretarse como telemetría institucional.
+
+\section{Limitaciones y condiciones de operación}
+\begin{itemize}
+\item La cámara física de QR no se certificó en un puesto institucional; la lectura manual permite demostrar el flujo sin ese hardware.
+\item La integración HikCentral está desacoplada y documentada, pero carece de autenticación productiva suministrada por la UCT; no se controla ninguna barrera.
+\item Las consultas Smart Campus reales son manuales y de solo lectura, y requieren clave personal y uso autorizado. Las pruebas de esta etapa no utilizan esa clave.
+\item La ocupación presentada es registrada o estimada a partir de eventos disponibles. Un flujo de solo entrada no permite inferir salidas no observadas.
+\item No se ejecutó una prueba de carga de 2\,000 usuarios simultáneos, una restauración real desde respaldo ni una evaluación formal de usabilidad.
+\item El despliegue productivo requiere configuración institucional de dominios, certificados, secretos, respaldo, retención y límites de solicitudes.
+\end{itemize}
+
+\section{Conclusión}
+La Etapa 3 materializa CampusMove como una aplicación web con API, persistencia relacional y módulos para usuarios, guardias, encargados y administradores. Los flujos principales de vehículos, bicicletas y reservas están separados de la operación física; la simulación permite demostrar el comportamiento sin accionar equipos. La verificación automatizada registrada respalda los casos funcionales y de permisos en entornos controlados. La integración con dispositivos, las pruebas en infraestructura UCT, la carga de producción y la evaluación formal con usuarios permanecen fuera de los resultados presentados.
+
+\section*{Referencias}
+\begin{enumerate}[leftmargin=*]
+\item Cifuentes, S. (2026). \textit{CampusMove UCT: documentación técnica, guía de instalación y pruebas}. Repositorio del proyecto. \url{https://github.com/SimonCifuentes/CampusMove-UCT}.
+\item Cifuentes, S. (2026). \textit{Matriz final de requisitos y verificación}. Documento del proyecto, \texttt{docs/requirements-status.md}.
+\item Cifuentes, S. (2026). \textit{Instalación y guía de pruebas}. Documento del proyecto, \texttt{docs/testing-guide.md}.
+\item Cifuentes, S. (2026). \textit{Manual por actor y escenarios de demostración}. Documentos del proyecto, \texttt{docs/actor-manual.md} y \texttt{docs/demo-scenarios.md}.
+\item FastAPI. (s. f.). \textit{Documentación oficial}. \url{https://fastapi.tiangolo.com/}.
+\item PostgreSQL Global Development Group. (s. f.). \textit{Documentación oficial de PostgreSQL}. \url{https://www.postgresql.org/docs/}.
+\end{enumerate}
+\end{document}

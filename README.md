@@ -60,9 +60,10 @@ El acceso a la cámara del navegador para leer QR de bicicletas requiere permiso
 
 - Fuente LaTeX de Etapa 1: [docs/entregables/etapa-1/Etapa1_CampusMove.tex](docs/entregables/etapa-1/Etapa1_CampusMove.tex)
 - Fuente LaTeX de Etapa 2: [docs/entregables/etapa-2/Etapa2_CampusMove.tex](docs/entregables/etapa-2/Etapa2_CampusMove.tex)
+- Fuente LaTeX de Etapa 3: [docs/entregables/etapa-3/Etapa3_CampusMove.tex](docs/entregables/etapa-3/Etapa3_CampusMove.tex)
 - Reconstrucción documentada del historial local: [docs/historial-desarrollo.md](docs/historial-desarrollo.md)
 
-Los documentos contienen campos de portada por completar y señalan las evidencias académicas pendientes. No se publican contraseñas de cuentas de demostración ni archivos `.env`.
+Los informes distinguen las funciones implementadas, los resultados de verificación documentados y las dependencias institucionales. No se publican contraseñas de cuentas de demostración ni archivos `.env`.
 
 ## GitHub
 
